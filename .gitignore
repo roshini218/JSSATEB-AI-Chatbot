@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.zip
+dailydialog_index.pkl
+knowledge_index.pkl
+.env
