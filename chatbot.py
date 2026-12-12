@@ -160,37 +160,29 @@ def _history_aspect(history):
 
 def _admission_date_response(program):
     if program is None:
-        page_link = f"[Admission Help Desk]({HELP_DESK_URL})"
         page_detail = (
-            "I couldn’t find a current application opening date or last date in the "
-            "supplied admission pages. The Help Desk page mentions **2025–26** "
-            "admissions as open; that does not confirm dates or status for the "
-            "current cycle."
+            "I can’t confirm the current application opening date or deadline. "
+            "The 2025–26 admission cycle has passed."
         )
     else:
-        label, url = program
-        page_link = f"[{label} page]({url})"
+        label, _ = program
         if label == "Data Science":
             page_detail = (
-                "The linked page is for Information Science and Engineering and "
-                "does not explicitly confirm a postgraduate Data Science program "
-                "or provide its admission dates."
+                "I can’t confirm a separate postgraduate Data Science program "
+                "or its admission dates."
             )
         else:
             page_detail = (
-                f"The supplied {label} page does not state an application opening "
-                "date or last date."
+                f"I can’t confirm the current {label} application opening date "
+                "or deadline."
             )
-        page_detail += (
-            " The Help Desk page mentions **2025–26** admissions as open; that "
-            "does not confirm dates or status for the current cycle."
-        )
+        page_detail += " The 2025–26 admission cycle has passed."
 
     return (
         "## 📅 Admission dates\n\n"
         f"{page_detail}\n\n"
-        f"Please confirm current dates with the [official Help Desk]({HELP_DESK_URL}) "
-        f"or email **{ADMISSION_EMAIL}**. Source: {page_link}."
+        f"Please confirm current dates with the [Admission Help Desk]({HELP_DESK_URL}) "
+        f"or email **{ADMISSION_EMAIL}**."
     )
 
 
@@ -278,9 +270,8 @@ class CollegeChatbot:
                     return self._response_for_tag("admission_fees")
                 return (
                     f"## 💳 {program[0]} fees\n\n"
-                    "I can’t verify a current fee amount from the supplied program "
-                    f"page: [{program[0]} page]({program[1]}). Please confirm it "
-                    f"with the [official Help Desk]({HELP_DESK_URL}) or "
+                    "I can’t confirm a current fee amount for this program. Please "
+                    f"check with the [Admission Help Desk]({HELP_DESK_URL}) or "
                     f"**{ADMISSION_EMAIL}**."
                 )
             if re.search(r"\b(?:document|documents|paperwork|certificates)\b", lowered):
@@ -288,9 +279,8 @@ class CollegeChatbot:
                     return self._response_for_tag("admission_documents")
                 return (
                     f"## 📄 {program[0]} documents\n\n"
-                    "I can’t verify a program-specific document list from the "
-                    f"supplied page: [{program[0]} page]({program[1]}). Please "
-                    f"confirm requirements with the [official Help Desk]({HELP_DESK_URL})."
+                    "I can’t confirm a program-specific document list. Please "
+                    f"check current requirements with the [Admission Help Desk]({HELP_DESK_URL})."
                 )
             if re.search(
                 r"\b(?:eligible|eligibility|qualify|qualification|requirement|"

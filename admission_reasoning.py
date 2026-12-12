@@ -106,22 +106,170 @@ def _be_eligibility_facts(query):
 def _be_route_guidance():
     return (
         "### 🧭 Branches and admission routes\n\n"
-        "The official page lists Civil, Mechanical, Information Science & "
+        "JSSATEB offers Civil, Mechanical, Information Science & "
         "Engineering, Computer Science & Engineering, Electronics & "
         "Instrumentation Engineering, Electronics & Communication Engineering, "
         "Computer Science & Engineering (Artificial Intelligence and Machine "
-        "Learning), and Robotics & Automation. It lists **45% of undergraduate "
-        "seats through KEA/CET, 30% through COMEDK, and 25% through Management**. "
-        "It does not identify a branch as Management-only; these are overall seat "
-        "shares, not branch-specific availability.\n\n"
-        "The page does not provide current branch-wise CET cutoffs or vacant "
-        "seats. Your 12th-standard percentage alone cannot predict a branch "
+        "Learning), and Robotics & Automation.\n\n"
+        "**Seat allocation:** 45% of undergraduate seats through KEA/CET, "
+        "30% through COMEDK, and "
+        "25% through Management. These are overall seat shares, not "
+        "branch-specific availability. Lateral entry adds 10% of seats to the "
+        "sanctioned intake. KEA allots 5% of seats under SNQ. How SNQ relates "
+        "to the other seat shares, and branch-wise lateral-entry/SNQ counts, "
+        "aren’t specified.\n\n"
+        "Current branch-wise CET cutoffs and vacant seats are not confirmed. "
+        "Your 12th-standard percentage alone cannot predict a branch "
         "allotment. For a meaningful CET estimate, the relevant inputs are your "
         "KCET rank, applicable category, and admission year, compared with that "
-        "year's official KEA seat matrix and cutoffs. The page also says "
+        "year's KEA seat matrix and cutoffs. "
         "Management-quota applicants must have appeared in CET, COMEDK, JEE, or "
         "another entrance test for a professional program."
     )
+
+
+def answer_undergraduate_page_question(query):
+    normalized = query.lower()
+    has_undergraduate_context = bool(
+        re.search(
+            r"\b(?:jssateb|jss|undergraduate|undergrad|ug|b\.?\s*e\.?|"
+            r"bachelor(?:'s)? of engineering|civil|mechanical|"
+            r"information science|computer science|cse|ise|ece|eie|"
+            r"robotics|aiml|engineering\s+(?:seats|intake|admission|quota))\b",
+            normalized,
+        )
+    )
+    asks_snq = bool(re.search(r"\b(?:snq|supernumerary)\b", normalized))
+    asks_pmsss = bool(re.search(r"\b(?:pmsss|pmss)\b", normalized))
+    if not (has_undergraduate_context or asks_snq or asks_pmsss):
+        return None
+    if (asks_snq or asks_pmsss) and re.search(
+        r"\b(?:fee|fees|cost|tuition)\b", normalized
+    ):
+        return None
+
+    if asks_snq:
+        return (
+            "## 🎓 B.E. Supernumerary Quota (SNQ)\n\n"
+            "**5% of seats are allotted by KEA under SNQ, as per Government "
+            "order**. Current eligibility, application steps, and how SNQ is "
+            "counted against the 45% KEA/CET, 30% COMEDK, and 25% Management "
+            "seat shares aren’t specified. I can’t infer that you qualify; "
+            "check the current KEA/"
+            "Government order for the applicable rules."
+        )
+
+    if asks_pmsss:
+        return (
+            "## 🎓 AICTE-PMSSS and B.E. admission\n\n"
+            "Some students from Jammu and Kashmir have been allotted through "
+            "AICTE-PMSSS. The seat count, current-cycle availability, and "
+            "eligibility are unconfirmed. Don’t assume PMSSS seats are currently "
+            "available; check the current scheme requirements "
+            "and confirm with JSSATEB."
+        )
+
+    asks_admission_hours = bool(
+        re.search(
+            r"\b(?:office\s*(?:hours?|timings?|time)|working\s*hours|"
+            r"when\s+(?:is|does)\s+(?:the\s+)?(?:admission\s+)?office\s+open|"
+            r"admission\s+office\s+open)\b",
+            normalized,
+        )
+    )
+    if asks_admission_hours:
+        return (
+            "## 🕘 Admission office hours\n\n"
+            "Admission assistance hours are **9:00 AM–4:45 PM Monday–Friday** "
+            "and **9:00 AM–1:00 PM on Saturdays**. Sunday hours aren’t listed. "
+            "Because hours can change, confirm before visiting through the "
+            "Admission Help Desk."
+        )
+
+    asks_information_sheet = bool(
+        re.search(r"\b(?:information\s*sheet|online\s+form|admission\s+form)\b", normalized)
+    )
+    if asks_information_sheet:
+        return (
+            "## 📝 B.E. admission information sheet\n\n"
+            "An online information sheet lets the college contact and guide "
+            "B.E. applicants. The "
+            "form’s destination URL isn’t confirmed, so I can’t provide or guess "
+            "one. Contact the Admission Help Desk."
+            f"\n\n🔗 **Admission Help Desk:** {HELP_DESK_SOURCE}"
+        )
+
+    asks_lateral_seat_count = bool(
+        re.search(r"\b(?:lateral|diploma|dcet)\b", normalized)
+        and re.search(
+            r"\b(?:seat|seats|quota|intake|capacity|how\s+many|percentage|"
+            r"percent|additional)\b",
+            normalized,
+        )
+    )
+    if asks_lateral_seat_count:
+        return (
+            "## 🎓 B.E. lateral-entry seats\n\n"
+            "**10% of seats are allotted under lateral entry in addition to "
+            "the sanctioned intake**. Branch-wise lateral-entry seat counts "
+            "and rounding rules aren’t specified. Check the current KEA/DCET "
+            "seat matrix for branch-specific details."
+        )
+
+    asks_duration = bool(
+        re.search(r"\b(?:duration|how\s+long|years?|semesters?)\b", normalized)
+    )
+    if asks_duration:
+        return (
+            "## 🎓 B.E. program duration\n\n"
+            "B.E. lasts **4 years (8 semesters)**."
+        )
+
+    asks_intake = bool(
+        re.search(
+            r"\b(?:intake|sanctioned|how\s+many\s+seats?|seat\s+count|"
+            r"capacity|total\s+seats?|number\s+of\s+seats?)\b",
+            normalized,
+        )
+    )
+    if asks_intake:
+        branch_intakes = (
+            ("Civil Engineering", 60),
+            ("Mechanical Engineering", 60),
+            ("Information Science & Engineering", 180),
+            ("Computer Science & Engineering", 240),
+            ("Electronics & Instrumentation Engineering", 60),
+            ("Electronics & Communication Engineering", 180),
+            ("CSE (Artificial Intelligence and Machine Learning)", 120),
+            ("Robotics and Automation", 30),
+        )
+        details = "\n".join(
+            f"* **{branch}:** {intake}" for branch, intake in branch_intakes
+        )
+        answer = (
+            "## 🎓 JSSATEB undergraduate B.E. sanctioned intake\n\n"
+            f"{details}\n\n"
+            "These are the sanctioned intakes. Lateral-entry seats are "
+            "additional to sanctioned intake."
+        )
+        if re.search(r"\b(?:total|overall|combined|in\s+all)\b", normalized):
+            answer += (
+                "\n\n**Total of the eight listed intakes:** **930** "
+                "(sum of the eight branch figures above)."
+            )
+        return answer
+
+    asks_seat_routes = bool(
+        re.search(r"\b(?:quota|seat\s+share|seat\s+distribution|route|"
+                  r"routes|filled\s+through)\b", normalized)
+    )
+    if asks_seat_routes:
+        return (
+            "## 🧭 B.E. admission seat routes\n\n"
+            + _be_route_guidance()
+        )
+
+    return None
 
 
 def answer_scholarship_question(query):
@@ -143,30 +291,25 @@ def answer_scholarship_question(query):
     if is_mba_question:
         answer = (
             "## 🎓 MBA scholarship amount\n\n"
-            "I can’t quote an exact current-year rupee amount: the official "
-            "JSSATEB MBA page and the admission/fee sources in this project do "
-            "not publish a verified MBA scholarship amount or current "
-            "scholarship notice. I won’t invent a figure. Please provide the "
-            "scholarship scheme name or its official notice so I can check the "
-            "amount and eligibility.\n\n"
-            "**What the MBA page does confirm:** sanctioned intake is **60**, "
+            "I can’t confirm an exact current-year MBA scholarship amount or "
+            "current scheme. I won’t invent a figure. Please provide the "
+            "scholarship scheme name so I can check the amount and eligibility.\n\n"
+            "**MBA intake:** **60**, "
             "with **50% through PGCET and 50% through Management quota**. Those "
             "are seat shares, not scholarship amounts."
         )
         return (
             answer
-            + f"\n\n🔗 **Official MBA page:** {MBA_SOURCE}"
-            + f"\n\nFor confirmation, contact the [official Admission Help Desk]"
+            + f"\n\nFor confirmation, contact the [Admission Help Desk]"
             f"({HELP_DESK_SOURCE})."
         )
 
     return (
         "## 🎓 JSSATEB scholarship information\n\n"
-        "The JSSATEB sources available to me do not confirm a current scholarship "
-        "scheme or amount. That does not establish that no scholarships are "
-        "available; please provide the scholarship scheme name or its official "
-        "current-year notice so I can verify the amount and eligibility. Ask the [official "
-        "Admission Help Desk]"
+        "I can’t confirm a current scholarship scheme or amount. That does not "
+        "establish that no scholarships are available; please provide the "
+        "scholarship scheme name so I can check its amount and eligibility. Ask the "
+        "[Admission Help Desk]"
         f"({HELP_DESK_SOURCE})."
     )
 
@@ -187,22 +330,21 @@ def answer_be_eligibility(query):
 
     if LATERAL_ENTRY_QUESTION.search(query):
         criteria = (
-            "The page lists lateral entry to second-year B.E. for applicants who "
+            "Lateral entry to second-year B.E. is for applicants who "
             "passed a Diploma from an AICTE-approved institution, with at least "
             "**50%** (or **45%** for reserved-category candidates) in an "
             "appropriate Engineering/Technology branch."
         )
         if PERSONAL_DETAILS.search(query):
             return (
-                "I can check the published lateral-entry conditions, but I can’t "
+                "I can check the lateral-entry conditions, but I can’t "
                 "confirm branch equivalence or final admission from the details "
                 "provided. "
                 + criteria
                 + " Please confirm the appropriate branch and current requirements "
-                f"with the [official Help Desk]({HELP_DESK_SOURCE}).\n\n"
-                f"🔗 **Official B.E. page:** {BE_SOURCE}"
+                f"with the [Admission Help Desk]({HELP_DESK_SOURCE})."
             )
-        return f"## 🎓 B.E. lateral-entry criteria\n\n{criteria}\n\n🔗 **Official source:** {BE_SOURCE}"
+        return f"## 🎓 B.E. lateral-entry criteria\n\n{criteria}"
 
     has_personal_eligibility_facts = bool(
         (PERSONAL_DETAILS.search(query) or PERCENTAGE.search(query))
@@ -213,42 +355,36 @@ def answer_be_eligibility(query):
             return (
                 "## 🧭 JSSATEB B.E. branches and seat routes\n\n"
                 + _be_route_guidance()
-                + f"\n\n🔗 **Official source:** {BE_SOURCE}"
             )
         if asks_eligibility and PERSONAL_DETAILS.search(query) and not asks_branch_routes:
             return (
                 "To check your individual academic eligibility, tell me whether "
                 "you’ve passed PUC/10+2, your subjects, your combined percentage, "
-                "and whether the reserved-category threshold applies to you.\n\n"
-                f"🔗 **Official source:** {BE_SOURCE}"
+                "and whether the reserved-category threshold applies to you."
             )
         return (
             "## 🎓 First-year B.E. academic eligibility\n\n"
-            "JSSATEB’s official page says applicants must have passed PUC/10+2 "
+            "Applicants must have passed PUC/10+2 "
             "with **Physics and Mathematics** plus one of **Chemistry, Computer "
             "Science, Electronics, Biotechnology, or Biology**. The aggregate "
             "minimum in those subjects is **45%**, or **40%** for candidates "
             "belonging to a reserved category.\n\n"
             + _be_route_guidance()
-            + "\n\n"
-            f"🔗 **Official source:** {BE_SOURCE}"
         )
 
     facts = _be_eligibility_facts(query)
     if facts["explicitly_not_passed"]:
         return (
-            "The official B.E. academic criteria require a **passed PUC/10+2** "
-            f"qualification, so I can’t infer that you meet them yet. "
-            f"🔗 **Official source:** {BE_SOURCE}"
+            "B.E. academic eligibility requires a **passed PUC/10+2** "
+            "qualification, so I can’t infer that you meet them yet."
         )
 
     if not PUC_OR_12TH.search(query):
         return (
-            "To check the published first-year B.E. criteria, tell me whether "
+            "To check first-year B.E. eligibility, tell me whether "
             "you’ve **passed PUC/10+2**, your subjects, and your combined "
             "percentage in Physics, Mathematics, and the additional subject. "
-            "Please don’t share personal ID numbers.\n\n"
-            f"🔗 **Official source:** {BE_SOURCE}"
+            "Please don’t share personal ID numbers."
         )
 
     if not facts["has_passed_puc"]:
@@ -257,12 +393,12 @@ def answer_be_eligibility(query):
             if not 0 <= percentage <= 100:
                 return (
                     "Please provide a valid percentage from 0 to 100 for the "
-                    f"combined PUC/10+2 subjects. 🔗 **Official source:** {BE_SOURCE}"
+                    "combined PUC/10+2 subjects."
                 )
             if 40 <= percentage < 45:
                 percentage_guidance = (
                     f"At **{percentage:g}%**, you are below the **45% general "
-                    "minimum**. The published **40%** threshold applies only if "
+                    "minimum**. The **40%** threshold applies only if "
                     "the reserved-category rule applies to you."
                 )
             elif percentage >= 45:
@@ -277,61 +413,57 @@ def answer_be_eligibility(query):
                     "general** and **40% reserved-category** percentage minimums."
                 )
             return (
-                "You gave your PUC subjects and percentage. The official page "
-                "also requires that you have **passed PUC/10+2**—please confirm "
+                "You gave your PUC subjects and percentage. You must also have "
+                "**passed PUC/10+2**—please confirm "
                 "whether you passed. "
                 + percentage_guidance
                 + "\n\n"
                 + _be_route_guidance()
-                + f"\n\n🔗 **Official source:** {BE_SOURCE}"
             )
         return (
-            "The official B.E. criteria require a **passed PUC/10+2**. Please "
+            "B.E. eligibility requires a **passed PUC/10+2**. Please "
             "confirm whether you passed; I’ll use the subjects and percentage "
-            "you’ve already provided. "
-            f"🔗 **Official source:** {BE_SOURCE}"
+            "you’ve already provided."
         )
 
     if facts["percentage"] is None:
         return (
             "I need your combined percentage in the listed PUC/10+2 subjects to "
-            f"check the published minimum. 🔗 **Official source:** {BE_SOURCE}"
+            "check the minimum."
         )
     if not 0 <= facts["percentage"] <= 100:
         return (
             "Please provide a valid percentage from 0 to 100 for the combined "
-            f"PUC/10+2 subjects. 🔗 **Official source:** {BE_SOURCE}"
+            "PUC/10+2 subjects."
         )
 
     missing_subjects = BE_REQUIRED_SUBJECTS - facts["subjects"]
     if missing_subjects:
         return (
-            "The official criteria require both **Physics and Mathematics**. "
+            "Eligibility requires both **Physics and Mathematics**. "
             "Your message doesn’t list "
             f"{' and '.join(sorted(missing_subjects))}; if you studied it, please "
-            f"include it so I can check the rule. 🔗 **Official source:** {BE_SOURCE}"
+            "include it so I can check the rule."
         )
 
     if not (facts["subjects"] & BE_ALLOWED_ADDITIONAL_SUBJECTS):
         options = ", ".join(sorted(BE_ALLOWED_ADDITIONAL_SUBJECTS))
         return (
-            "The official criteria also require one additional subject from "
+            "Eligibility also requires one additional subject from "
             f"**{options}**. Your message doesn’t list one; if you studied one, "
-            f"please name it. 🔗 **Official source:** {BE_SOURCE}"
+            "please name it."
         )
 
     percentage = facts["percentage"]
     if 40 <= percentage < 45 and not facts["is_reserved"]:
         return (
-            f"You reported **{percentage:g}%**, which is below the page’s "
-            "**45%** general minimum but above its **40%** reserved-category "
-            "minimum. So, you meet the published percentage minimum only if the "
+            f"You reported **{percentage:g}%**, which is below the "
+            "**45%** general minimum but above the **40%** reserved-category "
+            "minimum. You meet the percentage minimum only if the "
             "reserved-category threshold applies to you; otherwise, you are below "
-            "the published minimum. The percentage must be the combined score "
+            "the minimum. The percentage must be the combined score "
             "in the listed subjects.\n\n"
             + _be_route_guidance()
-            + "\n\n"
-            f"🔗 **Official source:** {BE_SOURCE}"
         )
 
     threshold = 40 if facts["is_reserved"] else 45
@@ -347,14 +479,12 @@ def answer_be_eligibility(query):
         else "the 45% general minimum"
     )
     return (
-        f"Based on the details you gave, you {result} the published first-year B.E. "
+        f"Based on the details you gave, you {result} the first-year B.E. "
         f"academic minimum ({threshold_description}). This "
         "assumes your percentage is the aggregate across the listed subjects. "
-        "This confirms only the published academic minimum; it is not a guarantee "
+        "This checks only the academic minimum; it is not a guarantee "
         "of admission or a CET seat in any particular branch.\n\n"
         + _be_route_guidance()
-        + "\n\n"
-        f"🔗 **Official source:** {BE_SOURCE}"
     )
 
 
@@ -362,7 +492,7 @@ PROGRAM_PAGES = (
     (re.compile(r"\b(?:mba|business administration)\b", re.IGNORECASE), "MBA", "https://jssateb.ac.in/pview/mba"),
     (re.compile(r"\bmca\b|computer applications", re.IGNORECASE), "MCA", "https://jssateb.ac.in/pview/mca"),
     (re.compile(r"\bvlsi\b", re.IGNORECASE), "VLSI", "https://jssateb.ac.in/pview/ec_engg"),
-    (re.compile(r"\bdata science\b|\binformation science\b", re.IGNORECASE), "Information Science & Engineering page (the supplied Data Science link)", "https://jssateb.ac.in/pview/is_engg"),
+    (re.compile(r"\bdata science\b|\binformation science\b", re.IGNORECASE), "Information Science & Engineering", "https://jssateb.ac.in/pview/is_engg"),
     (re.compile(r"\bevening\b|\bworking professionals?\b", re.IGNORECASE), "Evening College", "https://jssateb.ac.in/pview/evening_college"),
     (re.compile(r"\bresearch\b|\bph\.?d\.?\b", re.IGNORECASE), "Research", "https://jssateb.ac.in/pview/research_program"),
     (re.compile(r"\b(?:b\.?\s*e\.?|engineering|undergraduate|ug|cse|ece|ise|aiml)\b", re.IGNORECASE), "B.E.", BE_SOURCE),
@@ -479,33 +609,26 @@ def create_admission_plan(query):
             )
         elif action == "review_program_page":
             if selected_program:
-                name, url = selected_program
-                steps.append(
-                    f"Review the official [{name} program page]({url}) for the "
-                    "program information it publishes."
-                )
+                name, _ = selected_program
+                steps.append(f"Review the current requirements for **{name}**.")
             else:
-                steps.append(
-                    f"Open the [official JSSATEB admissions pages]({BE_SOURCE}) "
-                    "for your selected program."
-                )
+                steps.append("Review the current requirements for your program.")
         elif action == "review_route_material":
             route_text = f" for **{selected_route}**" if selected_route else ""
             steps.append(
                 "Check the relevant route-specific document requirements"
-                f"{route_text}. The checklist in the chatbot’s supplied files is "
-                "from **2024–25**, so don’t treat it as the current-year list."
+                f"{route_text}. The available checklist is dated **2024–25**; "
+                "requirements may have changed."
             )
         elif action == "prepare_helpdesk_confirmation":
             steps.append(
                 "Confirm current deadlines, fees, eligibility, and documents with "
-                f"the [official Admission Help Desk]({HELP_DESK_SOURCE})."
+                f"the [Admission Help Desk]({HELP_DESK_SOURCE})."
             )
 
     return (
-        "## 🧭 Source-based admission information plan\n\n"
-        "**This is a plan for verifying information, not an official application "
-        "sequence.** The chatbot will not mark a detail as confirmed until an "
-        "official source supports it.\n\n"
+        "## 🧭 Admission information plan\n\n"
+        "**These are suggested planning steps, not a required application "
+        "sequence.** Confirm current details before applying.\n\n"
         + "\n".join(f"{index}. {step}" for index, step in enumerate(steps, 1))
     )

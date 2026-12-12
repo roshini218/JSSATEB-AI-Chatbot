@@ -146,7 +146,23 @@
         "Who heads JSSATEB?"
       ],
       "responses": [
-        "## 🏫 JSSATEB Principal\n\nThe official JSSATEB Principal page currently identifies **Dr. P. Mallu** as the Principal.\n\n🔗 **Official source:** https://jssateb.ac.in/pview/principal_msg"
+        "## 🏫 JSSATEB Principal\n\nThe Principal of JSSATEB is **Dr. P. Mallu**."
+      ]
+    },
+    {
+      "tag": "be_cutoff",
+      "patterns": [
+        "What is the JSSATEB B.E. cutoff?",
+        "Show recent cutoff ranks for JSSATEB",
+        "What is the cutoff rank for CSE?",
+        "What are the KCET cutoff ranks for each engineering branch?",
+        "Tell me the 3AG and 3BG general cutoff ranks",
+        "What was the 2024 cutoff for ECE?",
+        "Show the cut off trend for B.E. admission",
+        "What is the closing rank for JSSATEB engineering?"
+      ],
+      "responses": [
+        "The recent JSSATEB B.E. cutoff trend combines available 2024–2026 ranks using the median. The 2024 figures are CET Round 2 (General); the 2025 and 2026 allotment rounds are not specified. This is historical guidance, not a current cutoff or admission guarantee. 3C data has not been provided yet."
       ]
     },
     {
@@ -160,7 +176,7 @@
         "JSSATEB engineering eligibility requirements"
       ],
       "responses": [
-        "## 🎓 First-year B.E. academic eligibility\n\nJSSATEB’s official page says applicants must have passed PUC/10+2 with **Physics and Mathematics** plus one of **Chemistry, Computer Science, Electronics, Biotechnology, or Biology**. The aggregate minimum in those subjects is **45%**, or **40%** for candidates belonging to a reserved category.\n\n🔗 **Official source:** https://jssateb.ac.in/pview/graduate"
+        "## 🎓 First-year B.E. academic eligibility\n\nApplicants must have passed PUC/10+2 with **Physics and Mathematics** plus one of **Chemistry, Computer Science, Electronics, Biotechnology, or Biology**. The aggregate minimum in those subjects is **45%**, or **40%** for candidates belonging to a reserved category."
       ]
     },
     {
@@ -174,7 +190,7 @@
         "What should I check before applying to JSSATEB?"
       ],
       "responses": [
-        "## 🧭 Source-based admission information plan\n\nChoose your program and admission route, review the relevant official program page, check the route-specific requirements, and confirm current deadlines, fees, eligibility, and documents with the [official Admission Help Desk](https://jssateb.ac.in/pview/help_desk). The supplied admission checklist is from **2024–25**, so it must not be assumed current.\n\nThis is a plan for verifying information, not an official application sequence."
+        "## 🧭 Admission information plan\n\nChoose your program and admission route, check the relevant requirements, and confirm current deadlines, fees, eligibility, and documents with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk). The available admission checklist is dated **2024–25**, so confirm the current requirements before applying.\n\nThese are information-checking steps, not an official application sequence."
       ]
     },
     {
@@ -185,7 +201,7 @@
         "Admission opening and closing dates"
       ],
       "responses": [
-        "## 📅 Admission dates\n\n**What the supplied information says:** It does not list a current application opening or closing date. The 2026–27 fee notifications are dated **02.07.2026**; that is the fee-notice date, not an admission deadline.\n\n**How to confirm:** Contact the JSSATEB Admission Help Desk at **080-2861 2646 / 2565 / 1702**.\n\n🔗 **Official Help Desk:** https://jssateb.ac.in/pview/help_desk"
+        "## 📅 Admission dates\n\nThe **2025–26** admission cycle has passed. I can’t confirm the current application opening date or deadline. A fee schedule date is not an admission deadline.\n\n**How to confirm:** Contact the JSSATEB Admission Help Desk at **080-2861 2646 / 2565 / 1702**."
       ]
     },
     {
@@ -194,10 +210,20 @@
         "Under graduate admission", "UG programs admission link", "UG admission",
         "BE admission details", "How to apply for B.E. at JSSATEB?",
         "Undergraduate courses link", "I want to join engineering",
-        "How to get admission in JSSATEB?", "B.E. branches"
+        "How to get admission in JSSATEB?", "B.E. branches",
+        "B.E. sanctioned intake by branch",
+        "How many seats are there in each undergraduate branch?",
+        "What is the total undergraduate engineering intake?",
+        "B.E. program duration in years and semesters",
+        "What are the B.E. admission quota percentages?",
+        "How many lateral entry seats are there in B.E.?",
+        "What is the SNQ quota for JSSATEB B.E.?",
+        "Does JSSATEB have AICTE-PMSSS seats for Jammu and Kashmir students?",
+        "What are the B.E. admission office hours?",
+        "Where is the B.E. online information sheet?"
       ],
       "responses": [
-        "## 🎓 Undergraduate B.E. programs\n\n**What it is:** A 4-year Bachelor of Engineering program (8 semesters).\n\n**What JSSATEB offers:** Civil Engineering (60 seats), Mechanical Engineering (60), Information Science & Engineering (180), Computer Science & Engineering (240), Electronics & Instrumentation Engineering (60), Electronics & Communication Engineering (180), CSE (Artificial Intelligence and Machine Learning) (120), and Robotics & Automation (30).\n\n**Admission routes:** The page lists 45% of seats through KEA/CET, 30% through COMEDK, and 25% through Management quota. It also lists 10% lateral-entry seats and 5% KEA Super Numerary Quota (SNQ) seats. Management-quota applicants must have appeared in CET, COMEDK, JEE, or another entrance test for a professional program.\n\n**Eligibility:** PUC/10+2 with Physics and Mathematics plus one of Chemistry, Computer Science, Electronics, Biotechnology, or Biology; at least 45% in those subjects together (40% for reserved-category candidates as per Government order). Lateral entry requires an AICTE-approved Diploma in an appropriate branch, with 50% marks (45% for reserved-category candidates).\n\n**Fees (2026–27, supplied notices):** CET is ₹1,35,360 for the listed standard categories (SNQ ₹47,360). COMED-K and Management fees for CSE/ECE/CSE-AIML are ₹3,49,360. Management fee is ₹2,01,710 for E&IE/R&A and ₹1,51,710 for Mechanical/Civil. Branch and quota details vary; additional charges/exam fees may apply as noted in the fee notices.\n\n🔗 **Official admission page:** https://jssateb.ac.in/pview/graduate"
+        "## 🎓 Undergraduate B.E. programs\n\n**Duration:** 4 years (8 semesters).\n\n**Sanctioned intake by branch:**\n* Civil Engineering — 60\n* Mechanical Engineering — 60\n* Information Science & Engineering — 180\n* Computer Science & Engineering — 240\n* Electronics & Instrumentation Engineering — 60\n* Electronics & Communication Engineering — 180\n* CSE (Artificial Intelligence and Machine Learning) — 120\n* Robotics and Automation — 30\n\nThe eight listed intakes total **930 seats**.\n\n**Admission routes and quotas:** 45% of seats are filled through KEA using CET ranking, 30% through COMEDK, and 25% through Management quota. A further 10% is allotted under lateral entry, in addition to sanctioned intake. KEA allots 5% of seats under Supernumerary Quota (SNQ) as per Government order. The exact branch-wise lateral-entry and SNQ counts, and how SNQ relates to the other seat shares, are not specified. Management-quota applicants must have appeared in CET, COMEDK, JEE, or another entrance test for a professional program.\n\n**Other route note:** Some Jammu and Kashmir students have received AICTE-PMSSS allotments. Current availability, seat counts, and eligibility must be confirmed for the relevant year.\n\n**Eligibility:** PUC/10+2 with Physics and Mathematics plus one of Chemistry, Computer Science, Electronics, Biotechnology, or Biology; at least 45% in those subjects together (40% for reserved-category candidates as per Government order). Lateral entry requires an AICTE-approved Diploma in an appropriate branch, with 50% marks (45% for reserved-category candidates).\n\n**Fees (2026–27):** CET is ₹1,35,360 for the listed standard categories (SNQ ₹47,360). COMED-K and Management fees for CSE/ECE/CSE-AIML are ₹3,49,360. Management fee is ₹2,01,710 for E&IE/R&A and ₹1,51,710 for Mechanical/Civil. Branch and quota details vary; additional charges/exam fees may apply.\n\n**Dates and documents:** The 2025–26 admission cycle has passed. I can’t confirm current dates or status. The available document checklist is dated 2024–25; confirm current requirements before applying."
       ]
     },
     {
@@ -210,7 +236,7 @@
         "CSE AIML admission", "Computer science and engineering"
       ],
       "responses": [
-        "## 💻 CSE, ISE & CSE (AIML)\n\n**What they are:** CSE means Computer Science & Engineering; ISE means Information Science & Engineering; CSE (AIML) means CSE (Artificial Intelligence & Machine Learning).\n\n**What JSSATEB offers:** These are undergraduate B.E. branches. The supplied intake is CSE—240, ISE—180, and CSE (AIML)—120.\n\n**Fees (2026–27, supplied notices):** For CSE and CSE (AIML), CET total ₹1,35,360 (SNQ ₹47,360); COMED-K and Management total ₹3,49,360. The supplied first-year fee summary does not give a separate ISE figure. The listed second-year lateral-entry fee for CSE/ISE/CSE-AIML is ₹1,32,085 (the cited lateral-entry notice is for 2025–26, not a confirmed 2026–27 fee).\n\n**Note:** The supplied Data Science link opens the ISE department page; it does not by itself confirm a separate postgraduate Data Science program or its fees.\n\n🔗 **B.E. admissions and fee links:** https://jssateb.ac.in/pview/graduate\n🔗 **ISE department page:** https://jssateb.ac.in/pview/is_engg"
+        "## 💻 CSE, ISE & CSE (AIML)\n\n**What they are:** CSE means Computer Science & Engineering; ISE means Information Science & Engineering; CSE (AIML) means CSE (Artificial Intelligence & Machine Learning).\n\n**Intake:** CSE—240, ISE—180, and CSE (AIML)—120.\n\n**Fees (2026–27):** For CSE and CSE (AIML), CET total ₹1,35,360 (SNQ ₹47,360); COMED-K and Management total ₹3,49,360. I don’t have a confirmed first-year ISE fee. The listed second-year lateral-entry fee for CSE/ISE/CSE-AIML is ₹1,32,085 for 2025–26; the 2026–27 amount is unconfirmed.\n\nA separate postgraduate Data Science program and its fees are not confirmed."
       ]
     },
     {
@@ -221,7 +247,7 @@
         "ECE fees and admission", "E&IE admission"
       ],
       "responses": [
-        "## 🔌 ECE & Electronics and Instrumentation Engineering\n\n**What they are:** Undergraduate B.E. branches—Electronics & Communication Engineering (ECE) and Electronics & Instrumentation Engineering (E&IE).\n\n**What JSSATEB offers:** The supplied intake is ECE—180 and E&IE—60.\n\n**Fees (2026–27, supplied notices):** ECE is ₹1,35,360 through CET and ₹3,49,360 through COMED-K/Management. E&IE is ₹1,35,360 through CET and ₹2,01,710 through Management. The listed second-year lateral-entry fees are ECE ₹1,32,410 and E&IE ₹1,32,235; the supplied lateral-entry notice is for 2025–26, not a confirmed 2026–27 fee.\n\n**Related postgraduate course:** The ECE page states that M.Tech in VLSI Design & Embedded System has an intake of 12.\n\n🔗 **B.E. admissions and fee links:** https://jssateb.ac.in/pview/graduate\n🔗 **ECE and VLSI page:** https://jssateb.ac.in/pview/ec_engg"
+        "## 🔌 ECE & Electronics and Instrumentation Engineering\n\n**What they are:** Undergraduate B.E. branches—Electronics & Communication Engineering (ECE) and Electronics & Instrumentation Engineering (E&IE).\n\n**Intake:** ECE—180 and E&IE—60.\n\n**Fees (2026–27):** ECE is ₹1,35,360 through CET and ₹3,49,360 through COMED-K/Management. E&IE is ₹1,35,360 through CET and ₹2,01,710 through Management. Second-year lateral-entry fees are ECE ₹1,32,410 and E&IE ₹1,32,235 for 2025–26; the 2026–27 amounts are unconfirmed.\n\nM.Tech in VLSI Design & Embedded System has an intake of 12."
       ]
     },
     {
@@ -232,7 +258,7 @@
         "Mechanical engineering fees", "Civil engineering fees"
       ],
       "responses": [
-        "## ⚙️ Mechanical, Civil & Robotics and Automation\n\n**What they are:** Undergraduate B.E. branches offered at JSSATEB: Mechanical Engineering, Civil Engineering, and Robotics & Automation.\n\n**What JSSATEB offers:** The supplied intake is Mechanical—60, Civil—60, and Robotics & Automation—30.\n\n**Fees (2026–27, supplied notices):** CET total ₹1,35,360 for the listed categories. Management total is ₹1,51,710 for Mechanical/Civil and ₹2,01,710 for Robotics & Automation. The listed second-year lateral-entry fees are Mechanical/Robotics & Automation ₹1,32,735 and Civil ₹1,32,235; the supplied lateral-entry notice is for 2025–26, not a confirmed 2026–27 fee.\n\n🔗 **Official admissions and fee links:** https://jssateb.ac.in/pview/graduate"
+        "## ⚙️ Mechanical, Civil & Robotics and Automation\n\nThese are undergraduate B.E. branches at JSSATEB.\n\n**Intake:** Mechanical—60, Civil—60, and Robotics & Automation—30.\n\n**Fees (2026–27):** CET total ₹1,35,360 for the listed categories. Management total is ₹1,51,710 for Mechanical/Civil and ₹2,01,710 for Robotics & Automation. Second-year lateral-entry fees are Mechanical/Robotics & Automation ₹1,32,735 and Civil ₹1,32,235 for 2025–26; the 2026–27 amounts are unconfirmed."
       ]
     },
     {
@@ -242,7 +268,7 @@
         "List JSSATEB postgraduate programs", "What PG programs does JSSATEB offer?"
       ],
       "responses": [
-        "## 📘 Postgraduate programs at JSSATEB\n\n**MBA — Master of Business Administration:** A 2-year program with a sanctioned intake of 60. The seat matrix listed is 50% PGCET and 50% Management quota. Dual specializations are Finance, Human Resource, or Marketing. A program-specific fee amount is not present in the supplied fee data.\n\n**MCA — Master of Computer Applications:** A 2-year program (4 semesters) with an intake of 60. The program page states AICTE approval, VTU affiliation, and recognition by the Government of Karnataka. A program-specific fee amount is not present in the supplied fee data.\n\n**M.Tech VLSI Design & Embedded System:** The ECE page states that this course started in 2021 with an intake of 12. A fee amount is not present in the supplied fee data.\n\n**Data Science:** The supplied link is the Information Science & Engineering department page; it does not explicitly confirm a separate postgraduate Data Science course, intake, or fees.\n\n🔗 **MBA:** https://jssateb.ac.in/pview/mba\n🔗 **MCA:** https://jssateb.ac.in/pview/mca\n🔗 **VLSI (ECE):** https://jssateb.ac.in/pview/ec_engg\n🔗 **Information Science & Engineering:** https://jssateb.ac.in/pview/is_engg"
+        "## 📘 Postgraduate programs at JSSATEB\n\n**MBA — Master of Business Administration:** A 2-year program with a sanctioned intake of 60. The seat matrix is 50% PGCET and 50% Management quota. Dual specializations are Finance, Human Resource, or Marketing. I don’t have a confirmed program-specific fee amount.\n\n**MCA — Master of Computer Applications:** A 2-year program (4 semesters) with an intake of 60. It is AICTE-approved, affiliated to VTU, and recognized by the Government of Karnataka. I don’t have a confirmed program-specific fee amount.\n\n**M.Tech VLSI Design & Embedded System:** Started in 2021 with an intake of 12. A current fee amount is unconfirmed.\n\n**Data Science:** A separate postgraduate Data Science course, intake, and fee are not confirmed."
       ]
     },
     {
@@ -253,7 +279,7 @@
         "Compare MBA and MCA at JSSATEB", "MBA vs MCA admission and fees"
       ],
       "responses": [
-        "## 💼 MBA — Master of Business Administration\n\n**What it is:** A postgraduate management program.\n\n**What JSSATEB offers:** The department page describes a 2-year program with a sanctioned intake of 60. The seat matrix is 50% PGCET conducted by KEA and 50% Management quota. Students may choose dual specialization from Finance, Human Resource, or Marketing. The page states that the program is affiliated to VTU, approved by the Government of Karnataka, and recognized by AICTE.\n\n**Fees:** The MBA page and supplied fee data do not provide a verified MBA fee amount. Please confirm the current amount with the Admission Help Desk.\n\n🔗 **Official MBA page:** https://jssateb.ac.in/pview/mba\n\n---\n\n## 💻 MCA — Master of Computer Applications\n\n**What it is:** A postgraduate computer applications program.\n\n**What JSSATEB offers:** The page states that the program began in academic year 2022–23, has an intake of 60, and lasts 2 years (4 semesters). It is AICTE-approved, affiliated to VTU, and recognized by the Government of Karnataka.\n\n**Fees:** The MCA page and supplied fee data do not provide a verified MCA fee amount. Please confirm the current amount with the Admission Help Desk.\n\n🔗 **Official MCA page:** https://jssateb.ac.in/pview/mca\n\n📞 **Admission Help Desk:** https://jssateb.ac.in/pview/help_desk"
+        "## 💼 MBA — Master of Business Administration\n\nA 2-year postgraduate management program with a sanctioned intake of **60**. The seat matrix is **50% PGCET** and **50% Management quota**. Students may choose dual specializations from Finance, Human Resource, or Marketing. The program is affiliated to VTU, approved by the Government of Karnataka, and recognized by AICTE.\n\nI don’t have a confirmed current MBA fee amount. Please check with the Admission Help Desk.\n\n---\n\n## 💻 MCA — Master of Computer Applications\n\nA postgraduate computer applications program that began in academic year 2022–23. It has an intake of **60** and lasts **2 years (4 semesters)**. It is AICTE-approved, affiliated to VTU, and recognized by the Government of Karnataka.\n\nI don’t have a confirmed current MCA fee amount. Please check with the Admission Help Desk."
       ]
     },
     {
@@ -265,7 +291,7 @@
         "MBA course and fee structure", "What about MBA?"
       ],
       "responses": [
-        "## 💼 MBA — Master of Business Administration\n\n**What it is:** A postgraduate management program.\n\n**What JSSATEB offers:** The department page describes a 2-year program with a sanctioned intake of 60. The seat matrix is 50% PGCET conducted by KEA and 50% Management quota. Students may choose dual specialization from Finance, Human Resource, or Marketing. The page states that the program is affiliated to VTU, approved by the Government of Karnataka, and recognized by AICTE.\n\n**Fees:** The MBA page and supplied fee data do not provide a verified MBA fee amount. Please confirm the current amount with the Admission Help Desk.\n\n🔗 **Official MBA page:** https://jssateb.ac.in/pview/mba"
+        "## 💼 MBA — Master of Business Administration\n\nA 2-year postgraduate management program with a sanctioned intake of **60**. The seat matrix is **50% PGCET** and **50% Management quota**. Students may choose dual specializations from Finance, Human Resource, or Marketing. The program is affiliated to VTU, approved by the Government of Karnataka, and recognized by AICTE.\n\nI don’t have a confirmed current MBA fee amount. Please check with the Admission Help Desk."
       ]
     },
     {
@@ -277,7 +303,7 @@
         "Postgraduate computer applications admission"
       ],
       "responses": [
-        "## 💻 MCA — Master of Computer Applications\n\n**What it is:** A postgraduate computer applications program.\n\n**What JSSATEB offers:** The page states that the program began in academic year 2022–23, has an intake of 60, and lasts 2 years (4 semesters). It is AICTE-approved, affiliated to VTU, and recognized by the Government of Karnataka.\n\n**Fees:** The MCA page and supplied fee data do not provide a verified MCA fee amount. Please confirm the current amount with the Admission Help Desk.\n\n🔗 **Official MCA page:** https://jssateb.ac.in/pview/mca"
+        "## 💻 MCA — Master of Computer Applications\n\nA postgraduate computer applications program that began in academic year 2022–23. It has an intake of **60** and lasts **2 years (4 semesters)**. It is AICTE-approved, affiliated to VTU, and recognized by the Government of Karnataka.\n\nI don’t have a confirmed current MCA fee amount. Please check with the Admission Help Desk."
       ]
     },
     {
@@ -289,7 +315,7 @@
         "Postgraduate VLSI program details"
       ],
       "responses": [
-        "## 🔌 M.Tech in VLSI Design & Embedded System\n\n**What it is:** A postgraduate engineering program in VLSI Design & Embedded System, listed under the ECE department page.\n\n**What JSSATEB offers:** The page states that the program started in 2021 and has an intake of 12.\n\n**Fees:** The supplied official fee data does not provide a verified fee amount for this program. Please confirm the current amount with the Admission Help Desk.\n\n🔗 **Official ECE/VLSI page:** https://jssateb.ac.in/pview/ec_engg"
+        "## 🔌 M.Tech in VLSI Design & Embedded System\n\nA postgraduate engineering program that started in 2021, with an intake of **12**.\n\nI don’t have a confirmed current fee amount for this program. Please check with the Admission Help Desk."
       ]
     },
     {
@@ -301,7 +327,7 @@
         "Data Science course and fee structure"
       ],
       "responses": [
-        "## 📊 Data Science program information\n\n**What the supplied source confirms:** The provided URL opens JSSATEB’s Information Science & Engineering department page. It does not explicitly confirm a separate postgraduate Data Science program, its intake, or its fee. I can’t treat the ISE page as proof that a PG Data Science course is offered.\n\n**Fees:** No verified Data Science program fee is available in the supplied information. Please confirm the course and current fee with the Admission Help Desk.\n\n🔗 **Supplied Information Science & Engineering page:** https://jssateb.ac.in/pview/is_engg"
+        "## 📊 Data Science program information\n\nI can’t confirm that JSSATEB offers a separate postgraduate Data Science program, or confirm its intake or fee. Please check with the Admission Help Desk."
       ]
     },
     {
@@ -311,7 +337,7 @@
         "Evening college admission link", "Working professional courses"
       ],
       "responses": [
-        "## 🌆 Evening B.E. for Working Professionals\n\n**What it is:** An evening Bachelor of Engineering program for working professionals.\n\n**What JSSATEB offers:** Computer Science & Engineering (intake 60) and CSE (Artificial Intelligence & Machine Learning) (intake 30). The page lists a relevant Engineering/Technology Diploma, current full-time employment, and generally at least 2 years of relevant work experience under AICTE/VTU norms. Admission is through DCET 2026 under the Working Professional category; code **E706**. Classes are Monday–Friday, 5:45–9:15 PM, and Saturday, 9:00 AM–1:00 PM.\n\n**Fees:** A program fee amount is not present in the supplied fee data; confirm it with the Admission Help Desk.\n\n🔗 **Official program page:** https://jssateb.ac.in/pview/evening_college"
+        "## 🌆 Evening B.E. for Working Professionals\n\nThis evening Bachelor of Engineering program offers Computer Science & Engineering (intake 60) and CSE (Artificial Intelligence & Machine Learning) (intake 30). Eligibility includes a relevant Engineering/Technology Diploma, current full-time employment, and generally at least 2 years of relevant work experience under AICTE/VTU norms. Admission is through DCET 2026 under the Working Professional category; code **E706**. Classes are Monday–Friday, 5:45–9:15 PM, and Saturday, 9:00 AM–1:00 PM.\n\nI don’t have a confirmed current fee amount. Please check with the Admission Help Desk."
       ]
     },
     {
@@ -321,7 +347,7 @@
         "Research center details", "How to apply for research programs?"
       ],
       "responses": [
-        "## 🔬 Research programs\n\n**What they are:** VTU-recognized research centers offering Ph.D. and M.Sc. (Engg) by research.\n\n**What JSSATEB offers:** The page lists research centers across Civil, Computer Science, Electronics & Communication, Electronics & Instrumentation, Engineering Physics, Engineering Chemistry, Industrial Engineering & Management, Engineering Mathematics, Mechanical Engineering, and MBA. Ph.D. candidates may pursue full-time or part-time research, subject to the stated VTU rules. The listed eligibility is a relevant Master’s degree with marks/CGPA as per VTU.\n\n**Fees:** A research-program fee amount is not present in the supplied fee data; confirm it with the Admission Help Desk.\n\n🔗 **Official Research Programs page:** https://jssateb.ac.in/pview/research_program"
+        "## 🔬 Research programs\n\nVTU-recognized research centers offer Ph.D. and M.Sc. (Engg) by research in Civil, Computer Science, Electronics & Communication, Electronics & Instrumentation, Engineering Physics, Engineering Chemistry, Industrial Engineering & Management, Engineering Mathematics, Mechanical Engineering, and MBA. Ph.D. candidates may pursue full-time or part-time research under VTU rules. Eligibility is a relevant Master’s degree with marks/CGPA as per VTU.\n\nI don’t have a confirmed current research-program fee amount. Please check with the Admission Help Desk."
       ]
     },
             {
@@ -339,7 +365,7 @@
                 "Documents required for JSSATEB admission"
               ],
               "responses": [
-                "## 📑 Admission documents\n\n**Important:** The checklist available in my sources is for **2024–25**. Please confirm the current year's requirements before you travel.\n\nThe required academic and allotment papers differ by admission route. The supplied checklist covers **Management, COMED-K, CET/KEA, DCET, and AICTE-PMSSS**. Across those route checklists, keep your originals ready with **5 photocopy sets**, plus an **Aadhaar Card (2 copies)**, student bank account/passbook details (2 copies), **3 passport-size photos**, and scanned originals in **JPG format (up to 2 MB, 200 dpi)**.\n\nFor the exact route-specific list, ask for **Management**, **COMED-K**, **CET**, **DCET**, or **AICTE-PMSSS** documents.\n\n**Source:** `admission documents req 2024.pdf`, pp. 1–5 (Admissions 2024–25).\n\n📞 Confirm current requirements with the [official JSSATEB Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+                "## 📑 Admission documents\n\nThe checklist is dated **2024–25**. Requirements may have changed, so confirm the current list before travelling.\n\nRequirements differ by admission route. Common items include:\n* Original academic and allotment documents for your route\n* **5 sets** of attested photocopies\n* Aadhaar Card — **2 copies**\n* Student bank account details — **2 copies**\n* Passport-size photos — **3**\n* Scanned originals in **JPG format**, up to **2 MB** and **200 dpi**\n\nAsk for the **Management**, **COMED-K**, **CET/KEA**, **DCET**, or **AICTE-PMSSS** checklist for route-specific requirements.\n\nConfirm current requirements with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
               ]
             },
             {
@@ -352,7 +378,7 @@
                 "Management admission paperwork"
               ],
               "responses": [
-                "## 📑 Management-allotted admission checklist\n\n**Source year: 2024–25.** The supplied PDF asks for the originals with **5 sets of photocopies**:\n\n* Rank Card (CET / COMED-K)\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students)\n* Caste and Income Certificate (if applicable), Character Certificate, and 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET/COMED-K Entrance Exam Application final copy — 2 copies; Aadhaar Card — 2 copies; Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nThe source says to have all originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements are from the **2024–25** checklist; confirm current requirements with the [official Admission Help Desk](https://jssateb.ac.in/pview/help_desk).\n\n**Source:** `admission documents req 2024.pdf`, p. 1."
+                "## 📑 Management-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Rank Card (CET / COMED-K)\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students)\n* Caste and Income Certificate (if applicable), Character Certificate, and 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET/COMED-K Entrance Exam Application final copy — 2 copies; Aadhaar Card — 2 copies; Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
               ]
             },
             {
@@ -365,7 +391,7 @@
                 "COMEDK admission paperwork"
               ],
               "responses": [
-                "## 📑 COMED-K-allotted admission checklist\n\n**Source year: 2024–25.** The supplied PDF asks for the originals with **5 sets of photocopies**:\n\n* Seat Allotment Letter, Fee Receipt, and Rank Card\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and other relevant certificates (HKR / OBC)\n* 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* COMED-K Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nThe source says to have all originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements are from the **2024–25** checklist; confirm current requirements with the [official Admission Help Desk](https://jssateb.ac.in/pview/help_desk).\n\n**Source:** `admission documents req 2024.pdf`, p. 2."
+                "## 📑 COMED-K-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Seat Allotment Letter, Fee Receipt, and Rank Card\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and other relevant certificates (HKR / OBC)\n* 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* COMED-K Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
               ]
             },
             {
@@ -378,7 +404,7 @@
                 "What papers should I submit after CET allotment?"
               ],
               "responses": [
-                "## 📑 CET/KEA-allotted admission checklist\n\n**Source year: 2024–25.** The supplied PDF asks for the originals with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and relevant category certificates for the allotted quota\n* 2nd PU / XII standard Transfer Certificate; attested copies as per the verification slip — 1 set\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET Application final copy — 2 copies; Aadhaar Card — 2 copies; Student's Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nThe source's KEA note says to submit originals as per the KEA verification slip and update the college joining report through the KEA portal after college admission. Scanned originals: **JPG, up to 2 MB, 200 dpi**.\n\nRequirements are from the **2024–25** checklist; confirm current requirements with the [official Admission Help Desk](https://jssateb.ac.in/pview/help_desk).\n\n**Source:** `admission documents req 2024.pdf`, p. 3."
+                "## 📑 CET/KEA-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and relevant category certificates for the allotted quota\n* 2nd PU / XII standard Transfer Certificate; attested copies as per the verification slip — 1 set\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET Application final copy — 2 copies; Aadhaar Card — 2 copies; Student's Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nSubmit originals according to the KEA verification slip and update the college joining report through the KEA portal after admission. Keep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
               ]
             },
             {
@@ -391,7 +417,7 @@
                 "What documents for diploma admission?"
               ],
               "responses": [
-                "## 📑 DCET-allotted admission checklist\n\n**Source year: 2024–25.** The supplied PDF asks for the originals with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* Diploma Marks Cards (all semesters including backlogs) and SSLC / X standard Marks Card\n* Provisional Diploma Certificate\n* Study Certificates (7 years including Diploma)\n* Relevant category certificates for the allotted quota\n* Diploma Transfer Certificate; attested copies as per verification slip — 1 set\n* CET Application — 2 copies; Aadhaar Card — 2 copies; Student Bank passbook (covering page) — 2 copies; Passport-size photos — 3\n\nThe source says to have all originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements are from the **2024–25** checklist; confirm current requirements with the [official Admission Help Desk](https://jssateb.ac.in/pview/help_desk).\n\n**Source:** `admission documents req 2024.pdf`, p. 4."
+                "## 📑 DCET-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* Diploma Marks Cards (all semesters including backlogs) and SSLC / X standard Marks Card\n* Provisional Diploma Certificate\n* Study Certificates (7 years including Diploma)\n* Relevant category certificates for the allotted quota\n* Diploma Transfer Certificate; attested copies as per verification slip — 1 set\n* CET Application — 2 copies; Aadhaar Card — 2 copies; Student Bank passbook (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
               ]
             },
             {
@@ -404,7 +430,7 @@
                 "What papers are needed for PMSSS admission?"
               ],
               "responses": [
-                "## 📑 AICTE-PMSSS-allotted admission checklist\n\n**Source year: 2024–25.** The supplied PDF asks for the originals with **5 sets of photocopies**:\n\n* Seat Allotment Letter\n* 12th / XII standard Marks Card and 10th / X standard Marks Card\n* Migration Certificate, Provisional Certificate, and Character Certificate\n* Income Certificate, Domicile Certificate, and other relevant certificates (OBC)\n* 12th / XII standard Transfer Certificate\n* AICTE-PMSSS Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nThe source says to have all originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements are from the **2024–25** checklist; confirm current requirements with the [official Admission Help Desk](https://jssateb.ac.in/pview/help_desk).\n\n**Source:** `admission documents req 2024.pdf`, p. 5."
+                "## 📑 AICTE-PMSSS-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Seat Allotment Letter\n* 12th / XII standard Marks Card and 10th / X standard Marks Card\n* Migration Certificate, Provisional Certificate, and Character Certificate\n* Income Certificate, Domicile Certificate, and other relevant certificates (OBC)\n* 12th / XII standard Transfer Certificate\n* AICTE-PMSSS Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
               ]
             },
     {
@@ -415,10 +441,12 @@
         "Admission help desk link", "Whom should I call?", "Who should I contact?",
         "Which people should I contact for admission?", "Admission query people name",
         "Who can I call for admission?", "Who is the admission coordinator?",
-        "admisson quiry people name", "who to call for college admission"
+        "admisson quiry people name", "who to call for college admission",
+        "What are the JSSATEB admission office timings?",
+        "When is the admission office open for admission assistance?"
       ],
       "responses": [
-        "## 📞 JSSATEB admission contacts\n\n**B.E. and MBA management-quota contacts listed on the admission page:**\n* Principal — **9480057349**\n* Veeresh C S — **9900928583**\n* Dr. T S Nanjundeswaraswamy — **9916253458**\n* MBA Admission Coordinator — **6364771945**\n\n**Admission queries:** admissions.jssateb@gmail.com\n\n**General Help Desk:** 080-2861 2646 / 2565 / 1702; principal@jssateb.ac.in.\n\nThe listed contacts can change; confirm current details on the [official Help Desk](https://jssateb.ac.in/pview/help_desk) or [Undergraduate Admissions page](https://jssateb.ac.in/pview/graduate)."
+        "## 📞 JSSATEB admission contacts\n\n**Management-quota contacts:**\n* Principal — **9480057349**\n* Veeresh C S — **9900928583**\n* Dr. T S Nanjundeswaraswamy — **9916253458**\n* MBA Admission Coordinator — **6364771945**\n\n**Admission queries:** admissions.jssateb@gmail.com\n\n**Admission assistance hours:** 9:00 AM–4:45 PM Monday–Friday and 9:00 AM–1:00 PM on Saturdays. Sunday hours aren’t listed.\n\n**General Help Desk:** 080-2861 2646 / 2565 / 1702; principal@jssateb.ac.in.\n\nConfirm current details with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
       ]
     },
     {

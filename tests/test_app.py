@@ -1,8 +1,11 @@
 import json
+import os
+import re
 import unittest
 from unittest.mock import patch
 
 import numpy as np
+from streamlit.testing.v1 import AppTest
 
 import app
 
@@ -17,11 +20,53 @@ class FakeResponse:
     def __exit__(self, exc_type, exc_value, traceback):
         return False
 
-    def read(self):
-        return self.payload
+    def read(self, size=-1):
+        return self.payload if size < 0 else self.payload[:size]
+
+
+class FakeBinaryResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+    def read(self, size=-1):
+        return self.payload if size < 0 else self.payload[:size]
 
 
 class AppAnswerTests(unittest.TestCase):
+    def test_worded_arithmetic_is_evaluated(self):
+        for question, result in (
+            ("What is 23 times 44?", "1012"),
+            ("What is 10 minus 5?", "5"),
+            ("What is 12 divided by 3?", "4"),
+        ):
+            with self.subTest(question=question):
+                self.assertIn(f"**{result}**", app.get_response(question))
+
+    def test_division_by_zero_returns_a_math_error(self):
+        self.assertIn("division by zero", app.get_response("4 / 0").lower())
+
+    def test_example_question_button_uses_the_chat_flow(self):
+        app_test = AppTest.from_file(
+            os.path.join(os.path.dirname(__file__), "..", "app.py"),
+            default_timeout=10,
+        ).run()
+        self.assertFalse(app_test.exception)
+
+        app_test.button(key="example-question-General-2").click().run()
+
+        self.assertFalse(app_test.exception)
+        self.assertEqual(
+            app_test.session_state["messages"][0],
+            {"role": "user", "content": "4 * 8"},
+        )
+        self.assertIn("**32**", app_test.session_state["messages"][1]["content"])
+
     def test_contact_paraphrases_return_admission_contacts(self):
         for question in (
             "admission quiry people name",
@@ -38,7 +83,7 @@ class AppAnswerTests(unittest.TestCase):
         answer = app.get_response("What is the captial of India?")
         self.assertIn("New Delhi", answer)
 
-    def test_jssateb_principal_question_variants_return_official_name_and_source(self):
+    def test_jssateb_principal_question_variants_return_name_without_provenance(self):
         for question in (
             "what is jss principal current name?",
             "Who is the current principal of JSSATEB?",
@@ -47,17 +92,16 @@ class AppAnswerTests(unittest.TestCase):
             with self.subTest(question=question):
                 answer = app.get_response(question)
                 self.assertIn("Dr. P. Mallu", answer)
-                self.assertIn(
-                    "https://jssateb.ac.in/pview/principal_msg", answer
-                )
+                self.assertNotIn("official page", answer.lower())
 
-    def test_be_eligibility_general_answer_uses_official_criteria(self):
+    def test_be_eligibility_general_answer_uses_clear_criteria(self):
         answer = app.get_response("What are the first-year B.E. eligibility criteria?")
         self.assertIn("Physics and Mathematics", answer)
         self.assertIn("Chemistry", answer)
         self.assertIn("45%", answer)
         self.assertIn("40%", answer)
-        self.assertIn("https://jssateb.ac.in/pview/graduate", answer)
+        self.assertNotIn("official source", answer.lower())
+        self.assertNotIn("page says", answer.lower())
 
     def test_first_order_eligibility_rule_checks_all_listed_facts(self):
         eligible = app.get_response(
@@ -72,13 +116,13 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("25% through Management", eligible)
         self.assertIn("KCET rank", eligible)
         self.assertIn("Computer Science & Engineering", eligible)
-        self.assertIn("https://jssateb.ac.in/pview/graduate", eligible)
+        self.assertNotIn("official source", eligible.lower())
 
         missing_subject = app.get_response(
             "I passed PUC with Physics and Chemistry and got 50%. "
             "Am I eligible for B.E.?"
         )
-        self.assertIn("require both **Physics and Mathematics**", missing_subject)
+        self.assertIn("requires both **Physics and Mathematics**", missing_subject)
 
         missing_mark = app.get_response(
             "I passed PUC with Physics, Mathematics and Chemistry. "
@@ -99,7 +143,7 @@ class AppAnswerTests(unittest.TestCase):
             "Am I eligible for B.E.?"
         )
         self.assertIn("only if the reserved-category threshold applies", unclear)
-        self.assertIn("otherwise, you are below the published minimum", unclear)
+        self.assertIn("otherwise, you are below the minimum", unclear)
         self.assertIn("KCET rank", unclear)
         self.assertIn("45% of undergraduate seats through KEA/CET", unclear)
 
@@ -111,8 +155,8 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("Civil", answer)
         self.assertIn("Robotics & Automation", answer)
         self.assertIn("45% of undergraduate seats through KEA/CET", answer)
-        self.assertIn("does not identify a branch as Management-only", answer)
-        self.assertIn("does not provide current branch-wise CET cutoffs", answer)
+        self.assertIn("overall seat shares, not branch-specific availability", answer)
+        self.assertIn("Current branch-wise CET cutoffs and vacant seats are not confirmed", answer)
         self.assertNotIn("you can get", answer)
 
         pass_status_missing = app.get_response(
@@ -125,6 +169,88 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("KCET rank", pass_status_missing)
         self.assertNotIn("tell me your subjects", pass_status_missing)
 
+    def test_be_cutoff_query_prompts_for_a_branch(self):
+        answer = app.get_response("What is the JSSATEB B.E. cutoff?")
+
+        self.assertEqual(
+            answer,
+            "Which B.E. branch do you want cutoff ranks for? "
+            "Choose one option below.",
+        )
+
+    def test_cutoff_table_shows_only_caste_and_approximate_median_rank(self):
+        answer = app.get_response(
+            "What are the cutoff ranks for Information Science and Engineering?"
+        )
+
+        self.assertIn(
+            "### Approximate cutoff ranks (median of available 2024–2026 data)",
+            answer,
+        )
+        self.assertIn("| Caste | Cutoff ranks (approx) |", answer)
+        self.assertIn("| 1G | 26,112 |", answer)
+        self.assertIn("| 2AG | 25,853.5 |", answer)
+        self.assertIn("| 2AR | 28,407 |", answer)
+        self.assertIn("| 2BG | 37,193 |", answer)
+        self.assertIn("| 3AG | 20,797.5 |", answer)
+        self.assertIn("| 3BG | 21,208.5 |", answer)
+        self.assertIn("| GM | 19,887.5 |", answer)
+        self.assertIn("| GMK | 29,358 |", answer)
+        self.assertIn("| GMR | 23,244.5 |", answer)
+        self.assertIn("| SCG | 85,427 |", answer)
+        self.assertIn("| SCK | 144,921 |", answer)
+        self.assertIn("| SCR | 96,458.5 |", answer)
+        self.assertIn("| STG | 89,325 |", answer)
+        self.assertNotIn("Information Science", answer)
+        self.assertNotIn("| Branch |", answer)
+        self.assertIn("SCG/SCK/SCR", answer)
+
+    def test_all_branch_options_generate_two_column_cutoff_tables(self):
+        expected_categories = (
+            "1G",
+            "2AG",
+            "2AR",
+            "2BG",
+            "3AG",
+            "3BG",
+            "GM",
+            "GMK",
+            "GMR",
+            "SCG",
+            "SCK",
+            "SCR",
+            "STG",
+        )
+        for branch_label, branch_name in app.CUTOFF_BRANCH_LABELS.items():
+            with self.subTest(branch=branch_label):
+                answer = app.cutoff_table_for_branch(branch_label)
+                rows = [
+                    line
+                    for line in answer.splitlines()
+                    if line.startswith("|") and not line.startswith("|---")
+                ]
+                self.assertEqual(len(rows), len(expected_categories) + 1)
+                self.assertEqual(
+                    [row.split("|")[1].strip() for row in rows[1:]],
+                    list(expected_categories),
+                )
+                self.assertNotIn(branch_name, answer)
+
+    def test_cutoff_query_supports_year_branch_and_spelling_variants(self):
+        answer = app.get_response("What was the 2024 cuttoff for ECE?")
+
+        self.assertIn("### Approximate cutoff ranks — 2024", answer)
+        self.assertIn("Round: CET Round 2 (General)", answer)
+        self.assertIn("| 3AG | 31,365 |", answer)
+        self.assertIn("| 3BG | 30,359 |", answer)
+        self.assertNotIn("Electronics & Communication Engineering", answer)
+
+        unsupported_round = app.get_response("What is the 2026 R2 CSE cutoff?")
+        self.assertIn("can’t confirm a Round 2 cutoff for 2026", unsupported_round)
+
+        mba_cutoff = app.get_response("What is the MBA cutoff?")
+        self.assertNotIn("Approximate cutoff ranks", mba_cutoff)
+
     def test_branch_and_management_route_question_works_without_marks(self):
         answer = app.get_response(
             "Which JSSATEB engineering streams have CET seats and which need "
@@ -133,32 +259,32 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("45% of undergraduate seats through KEA/CET", answer)
         self.assertIn("30% through COMEDK", answer)
         self.assertIn("25% through Management", answer)
-        self.assertIn("does not identify a branch as Management-only", answer)
+        self.assertIn("overall seat shares, not branch-specific availability", answer)
         self.assertIn("Management-quota applicants must have appeared", answer)
 
         follow_up = app.get_response("Which streams need Management quota?")
         self.assertIn("25% through Management", follow_up)
-        self.assertIn("does not identify a branch as Management-only", follow_up)
+        self.assertIn("overall seat shares, not branch-specific availability", follow_up)
         self.assertNotIn("First-year B.E. academic eligibility", follow_up)
 
-    def test_lateral_entry_eligibility_cites_its_separate_source_rule(self):
+    def test_lateral_entry_eligibility_explains_its_separate_rule(self):
         answer = app.get_response("What is B.E. lateral entry eligibility?")
         self.assertIn("AICTE-approved institution", answer)
         self.assertIn("50%", answer)
         self.assertIn("45%", answer)
         self.assertIn("appropriate Engineering/Technology branch", answer)
 
-    def test_admission_planner_uses_breadth_first_steps_and_current_source_caveat(self):
+    def test_admission_planner_uses_breadth_first_steps_and_currentness_caveat(self):
         general_plan = app.get_response("How should I plan my JSSATEB admission?")
         self.assertIn("Choose the program", general_plan)
         self.assertIn("Identify the admission route", general_plan)
-        self.assertIn("not an official application sequence", general_plan)
+        self.assertIn("not a required application sequence", general_plan)
         self.assertIn("https://jssateb.ac.in/pview/help_desk", general_plan)
 
         route_plan = app.get_response(
             "How do I plan B.E. admission through CET?"
         )
-        self.assertIn("[B.E. program page]", route_plan)
+        self.assertIn("current requirements for **B.E.**", route_plan)
         self.assertIn("for **CET/KEA**", route_plan)
         self.assertIn("2024–25", route_plan)
         self.assertIn("https://jssateb.ac.in/pview/help_desk", route_plan)
@@ -166,7 +292,13 @@ class AppAnswerTests(unittest.TestCase):
     def test_trained_model_has_eligibility_and_planning_intents(self):
         cases = (
             ("What are the eligibility requirements for B.E.?", "be_eligibility"),
+            ("What is the JSSATEB B.E. cutoff?", "be_cutoff"),
             ("How should I plan JSSATEB admission?", "admission_information_plan"),
+            ("What is the SNQ quota for JSSATEB B.E.?", "ug_admissions"),
+            (
+                "How many seats are there in each undergraduate branch?",
+                "ug_admissions",
+            ),
         )
         for question, expected_tag in cases:
             with self.subTest(question=question):
@@ -176,79 +308,134 @@ class AppAnswerTests(unittest.TestCase):
                 )[0]
                 self.assertEqual(prediction, expected_tag)
 
+    def test_trained_responses_do_not_expose_internal_provenance(self):
+        provenance = re.compile(
+            r"\b(?:official page|official source|"
+            r"supplied (?:page|PDF|source)|the page (?:says|states|lists)|"
+            r"sources?:)",
+            re.IGNORECASE,
+        )
+        for intent in app.data["intents"]:
+            for response in intent["responses"]:
+                with self.subTest(tag=intent["tag"]):
+                    self.assertIsNone(provenance.search(response))
+
     def test_multiple_typos_in_admission_query_are_normalized(self):
         answer = app.get_response("computer scince admision")
         self.assertIn("Computer Science & Engineering", answer)
-        self.assertIn("https://jssateb.ac.in/pview/graduate", answer)
+        self.assertNotIn("official page", answer.lower())
 
     def test_mba_response_includes_program_details_and_fee_caveat(self):
         answer = app.get_response("Tell me about MBA and its fee structure")
         self.assertIn("Master of Business Administration", answer)
-        self.assertIn("2-year program", answer)
-        self.assertIn("intake of 60", answer)
-        self.assertIn("do not provide a verified MBA fee amount", answer)
+        self.assertIn("2-year postgraduate management program", answer)
+        self.assertIn("intake of **60**", answer)
+        self.assertIn("don’t have a confirmed current MBA fee amount", answer)
         self.assertNotIn("Master of Computer Applications", answer)
-        self.assertTrue(answer.rstrip().endswith("https://jssateb.ac.in/pview/mba"))
+        self.assertNotIn("official page", answer.lower())
 
     def test_mca_response_includes_duration_intake_and_fee_caveat(self):
         answer = app.get_response("What is MCA and how much are the fees?")
         self.assertIn("Master of Computer Applications", answer)
         self.assertIn("2 years (4 semesters)", answer)
-        self.assertIn("intake of 60", answer)
-        self.assertIn("do not provide a verified MCA fee amount", answer)
-        self.assertTrue(answer.rstrip().endswith("https://jssateb.ac.in/pview/mca"))
+        self.assertIn("intake of **60**", answer)
+        self.assertIn("don’t have a confirmed current MCA fee amount", answer)
+        self.assertNotIn("official page", answer.lower())
 
     def test_vlsi_and_data_science_answers_respect_source_limits(self):
         vlsi = app.get_response("M.Tech VLSI course and fees")
         self.assertIn("VLSI Design & Embedded System", vlsi)
-        self.assertIn("intake of 12", vlsi)
-        self.assertIn("does not provide a verified fee amount", vlsi)
-        self.assertTrue(vlsi.rstrip().endswith("https://jssateb.ac.in/pview/ec_engg"))
+        self.assertIn("intake of **12**", vlsi)
+        self.assertIn("confirmed current fee amount", vlsi)
+        self.assertNotIn("official page", vlsi.lower())
 
         data_science = app.get_response("Does JSSATEB offer postgraduate Data Science?")
-        self.assertIn("does not explicitly confirm", data_science)
-        self.assertIn("https://jssateb.ac.in/pview/is_engg", data_science)
+        self.assertIn("can’t confirm", data_science)
+        self.assertNotIn("official page", data_science.lower())
 
     def test_mba_and_mca_combined_question_returns_both_programs(self):
         answer = app.get_response("Tell me about MBA and MCA admission")
         self.assertIn("Master of Business Administration", answer)
         self.assertIn("Master of Computer Applications", answer)
 
-    def test_undergraduate_course_answers_keep_fee_year_and_source(self):
+    def test_undergraduate_course_answers_keep_fee_year_without_provenance(self):
         answer = app.get_response("CSE fees and admission")
-        self.assertIn("**Fees (2026–27, supplied notices):**", answer)
+        self.assertIn("**Fees (2026–27):**", answer)
         self.assertIn("₹3,49,360", answer)
-        self.assertIn("https://jssateb.ac.in/pview/graduate", answer)
+        self.assertNotIn("official source", answer.lower())
 
-    def test_ece_evening_and_research_answers_include_details_and_final_links(self):
+    def test_undergraduate_facts_are_answered_without_source_language(self):
+        snq = app.get_response("What is the SNQ quota for JSSATEB B.E. admission?")
+        self.assertIn("5% of seats are allotted by KEA under SNQ", snq)
+        self.assertIn("Current eligibility", snq)
+        self.assertIn("aren’t specified", snq)
+        self.assertIn("I can’t infer that you qualify", snq)
+
+        pmsss = app.get_response(
+            "Does JSSATEB have AICTE-PMSSS seats for Jammu and Kashmir students?"
+        )
+        self.assertIn("Some students", pmsss)
+        self.assertIn("seat count", pmsss)
+        self.assertIn("unconfirmed", pmsss)
+        self.assertNotIn("page", pmsss.lower())
+
+        lateral = app.get_response("How many B.E. lateral entry seats are there?")
+        self.assertIn("10% of seats", lateral)
+        self.assertIn("in addition to the sanctioned intake", lateral)
+        self.assertIn("Branch-wise lateral-entry seat counts", lateral)
+
+        intake = app.get_response("What is the total JSSATEB undergraduate intake?")
+        self.assertIn("CSE (Artificial Intelligence and Machine Learning):** 120", intake)
+        self.assertIn("Total of the eight listed intakes:** **930**", intake)
+        self.assertIn("sum of the eight branch figures", intake)
+
+        duration = app.get_response("How long is the B.E. program at JSSATEB?")
+        self.assertIn("4 years (8 semesters)", duration)
+
+    def test_undergraduate_admission_hours_form_and_document_version_are_caveated(self):
+        hours = app.get_response("What are the B.E. admission office timings?")
+        self.assertIn("9:00 AM–4:45 PM Monday–Friday", hours)
+        self.assertIn("9:00 AM–1:00 PM on Saturdays", hours)
+        self.assertIn("Sunday hours aren’t listed", hours)
+
+        form = app.get_response("Where is the B.E. online information sheet?")
+        self.assertIn("destination URL isn’t confirmed", form)
+        self.assertNotIn("official page", form.lower())
+
+        documents = app.get_response("Where is the 2025-26 B.E. admission document list?")
+        self.assertIn("The checklist is dated **2024–25**", documents)
+        self.assertIn("Requirements may have changed", documents)
+        self.assertNotIn("webpage", documents.lower())
+
+        snq_fee = app.get_response("What is the SNQ fee for CET B.E. admission?")
+        self.assertIn("₹47,360", snq_fee)
+
+    def test_ece_evening_and_research_answers_include_details_without_source_links(self):
         cases = (
             (
                 "ECE admission",
                 "Electronics & Communication Engineering",
-                "https://jssateb.ac.in/pview/ec_engg",
             ),
             (
                 "Evening college for working professionals",
                 "DCET 2026",
-                "https://jssateb.ac.in/pview/evening_college",
             ),
             (
                 "Research programs admission",
                 "M.Sc. (Engg) by research",
-                "https://jssateb.ac.in/pview/research_program",
             ),
         )
-        for question, expected_fact, official_url in cases:
+        for question, expected_fact in cases:
             with self.subTest(question=question):
                 answer = app.get_response(question)
                 self.assertIn(expected_fact, answer)
-                self.assertIn("Fees", answer)
-                self.assertTrue(answer.rstrip().endswith(official_url))
+                self.assertIn("fee", answer.lower())
+                self.assertNotIn("official page", answer.lower())
 
     def test_missing_postgraduate_fee_uses_local_course_details_without_key(self):
         answer = app.get_response("MBA fee structure")
         self.assertIn("Master of Business Administration", answer)
-        self.assertIn("verified MBA fee amount", answer)
+        self.assertIn("confirmed current MBA fee amount", answer)
         self.assertNotIn("enter a Gemini API key", answer)
 
     def test_generic_admission_documents_question_explains_route_differences(self):
@@ -297,7 +484,7 @@ class AppAnswerTests(unittest.TestCase):
                 self.assertNotIn(unrelated, answer)
                 self.assertIn("2024–25", answer)
 
-    def test_follow_up_can_shorten_a_previous_answer_without_losing_its_source(self):
+    def test_follow_up_can_shorten_a_previous_answer_without_losing_key_facts(self):
         question = "Tell me about MBA admission and fees"
         original = app.get_response(question)
         history = [
@@ -309,8 +496,8 @@ class AppAnswerTests(unittest.TestCase):
 
         self.assertLess(len(revised), len(original))
         self.assertIn("MBA", revised)
-        self.assertIn("https://jssateb.ac.in/pview/mba", revised)
-        self.assertIn("verified MBA fee amount", revised)
+        self.assertIn("fee amount", revised.lower())
+        self.assertNotIn("official page", revised.lower())
 
     def test_follow_up_can_reformat_and_remove_emojis(self):
         question = "Which documents are required for admission?"
@@ -327,7 +514,20 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("* ", revised)
         self.assertIn("2024–25", revised)
         self.assertIn("https://jssateb.ac.in/pview/help_desk", revised)
+        self.assertIn("Requirements may have changed", revised)
+        self.assertNotIn("admission documents req 2024.pdf", revised)
+        self.assertRegex(revised, r"\n\nThe checklist is dated")
+        self.assertNotRegex(revised, r"\n\* The checklist")
         self.assertFalse(any(ord(character) >= 0x1F300 for character in revised))
+
+    def test_standalone_document_question_keeps_only_the_requested_list_bulleted(self):
+        answer = app.get_response(
+            "List documents required for admission in bullet points"
+        )
+
+        self.assertRegex(answer, r"\n\nThe checklist is dated")
+        self.assertNotRegex(answer, r"\n\* The checklist")
+        self.assertIn("* Original academic and allotment documents", answer)
 
     def test_follow_up_can_revise_answer_after_an_earlier_edit_request_failed(self):
         question = "Which documents are required for admission?"
@@ -348,8 +548,10 @@ class AppAnswerTests(unittest.TestCase):
         revised = app.get_response("give this in bullet point wise", history=history)
 
         self.assertIn("* ", revised)
-        self.assertIn("admission documents req 2024.pdf", revised)
+        self.assertIn("Original academic and allotment documents", revised)
         self.assertIn("https://jssateb.ac.in/pview/help_desk", revised)
+        self.assertRegex(revised, r"## 📑 Admission documents\n\nThe checklist")
+        self.assertNotRegex(revised, r"\n\* The checklist")
 
     def test_follow_up_can_convert_the_previous_answer_to_a_table(self):
         question = "Who should I contact for admission?"
@@ -418,12 +620,63 @@ class AppAnswerTests(unittest.TestCase):
         )
         self.assertIn("2022-23", answer)
         self.assertIn("Dr. Rekha Aranha", answer)
-        self.assertIn("EVENTS-AND-SEMINARS- WORKSHOPS.pdf", answer)
+        self.assertNotIn("EVENTS-AND-SEMINARS- WORKSHOPS.pdf", answer)
+        self.assertNotIn("Source:", answer)
+        self.assertNotIn("website:", answer.lower())
+        self.assertNotIn("JSS MAHAVIDYAPEETHA", answer)
+
+    def test_pdf_attachment_requires_an_explicit_request_and_uses_chat_context(self):
+        question = "Which documents are required for admission?"
+        original = app.get_response(question)
+        history = [
+            {"role": "user", "content": question},
+            {"role": "assistant", "content": original},
+            {"role": "user", "content": "put the document list in bullet points"},
+            {"role": "assistant", "content": original},
+        ]
+
+        attachment = app.resolve_pdf_attachment("give me the pdf", history)
+        reply = app.get_response("give me the pdf", history=history)
+
+        self.assertEqual(
+            app.PDF_DOWNLOADS["admission_documents"]["filename"],
+            attachment["filename"],
+        )
+        self.assertIn("Here is the JSSATEB admission documents checklist PDF", reply)
+        self.assertIn("2024–25", reply)
+        self.assertIsNone(app.resolve_pdf_attachment("What PDF is available?", history))
+        self.assertIsNone(app.resolve_pdf_attachment("send MBA documents PDF"))
+        unavailable = app.get_response("send MBA documents PDF")
+        self.assertIn("verified downloadable copy", unavailable)
+
+    def test_pdf_download_accepts_only_allowlisted_pdf_content(self):
+        pdf_url = app.PDF_DOWNLOADS["admission_documents"]["url"]
+        pdf_bytes = b"%PDF-1.4\nsample"
+        app.fetch_pdf.clear()
+        with patch.object(
+            app.urllib.request,
+            "urlopen",
+            return_value=FakeBinaryResponse(pdf_bytes),
+        ):
+            self.assertEqual(pdf_bytes, app.fetch_pdf(pdf_url))
+
+        app.fetch_pdf.clear()
+        with self.assertRaises(ValueError):
+            app.fetch_pdf("https://example.com/untrusted.pdf")
+
+        app.fetch_pdf.clear()
+        with patch.object(
+            app.urllib.request,
+            "urlopen",
+            return_value=FakeBinaryResponse(b"not a pdf"),
+        ):
+            with self.assertRaises(ValueError):
+                app.fetch_pdf(pdf_url)
 
     def test_missing_admission_date_is_not_guessed_without_key(self):
         answer = app.get_response("When is the MBA admission deadline?")
-        self.assertIn("does not list a current application opening or closing date", answer)
-        self.assertIn("that is the fee-notice date, not an admission deadline", answer)
+        self.assertIn("I can’t confirm the current application opening date or deadline", answer)
+        self.assertIn("A fee schedule date is not an admission deadline", answer)
 
     def test_unknown_admission_question_uses_safe_official_fallback_without_key(self):
         with patch.object(
@@ -435,14 +688,14 @@ class AppAnswerTests(unittest.TestCase):
                 "Tell me about an unlisted JSSATEB admission policy"
             )
 
-        self.assertIn("I don’t have verified information", answer)
+        self.assertIn("I can’t confirm that JSSATEB detail", answer)
         self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
         self.assertIn("ask about a specific course, quota, eligibility, fee", answer)
         self.assertNotIn("Gemini API key", answer)
 
     def test_unsupported_jssateb_topic_uses_helpdesk_fallback_without_key(self):
         answer = app.get_response("Does JSSATEB offer scholarships?")
-        self.assertIn("do not confirm a current scholarship scheme or amount", answer)
+        self.assertIn("can’t confirm a current scholarship scheme or amount", answer)
         self.assertIn("scholarship scheme name", answer)
         self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
         self.assertNotIn("Gemini API key", answer)
@@ -451,11 +704,11 @@ class AppAnswerTests(unittest.TestCase):
         answer = app.get_response(
             "What is the exact MBA scholarship amount for this year?"
         )
-        self.assertIn("can’t quote an exact current-year rupee amount", answer)
+        self.assertIn("can’t confirm an exact current-year MBA scholarship amount", answer)
         self.assertIn("won’t invent a figure", answer)
         self.assertIn("50% through PGCET and 50% through Management quota", answer)
         self.assertIn("Those are seat shares, not scholarship amounts", answer)
-        self.assertIn("https://jssateb.ac.in/pview/mba", answer)
+        self.assertNotIn("official MBA page", answer.lower())
         self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
         self.assertNotIn("I don’t have verified information", answer)
 
@@ -475,7 +728,7 @@ class AppAnswerTests(unittest.TestCase):
                 self.assertEqual("Grounded JSSATEB answer", answer)
                 self.assertTrue(search.call_args.kwargs["jssate_search"])
 
-    def test_college_fallback_uses_google_and_only_shows_official_citations(self):
+    def test_college_fallback_uses_google_without_showing_provenance(self):
         payload = {
             "candidates": [{
                 "content": {"parts": [{"text": "The official page lists admission details."}]},
@@ -507,8 +760,9 @@ class AppAnswerTests(unittest.TestCase):
                 api_key="test-key",
             )
 
-        self.assertIn("The official page lists admission details.", answer)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
+        self.assertEqual("admission details.", answer)
+        self.assertNotIn("page", answer.lower())
+        self.assertNotIn("https://", answer)
         self.assertNotIn("evil.example", answer)
         request_payload = json.loads(urlopen.call_args.args[0].data)
         self.assertEqual([{"google_search": {}}], request_payload["tools"])
@@ -536,7 +790,7 @@ class AppAnswerTests(unittest.TestCase):
                 jssate_search=True,
             )
 
-        self.assertIn("couldn’t verify an answer from an official JSSATEB page", answer)
+        self.assertIn("I can’t confirm that detail", answer)
         self.assertNotIn("An unverified answer.", answer)
 
 
