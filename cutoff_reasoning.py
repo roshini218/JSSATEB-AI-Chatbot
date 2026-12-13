@@ -339,6 +339,14 @@ CUTOFF_RANKS_BY_YEAR = {
     },
 }
 
+MAX_CUTOFF_RANK = max(
+    rank
+    for year_data in CUTOFF_RANKS_BY_YEAR.values()
+    for branch_data in year_data.values()
+    for rank in branch_data.values()
+    if rank is not None
+)
+
 CUTOFF_ROUNDS = {
     2024: "CET Round 2 (General)",
     2025: None,
@@ -351,6 +359,11 @@ CUTOFF_TRIGGER = re.compile(
 )
 YEAR_PATTERN = re.compile(r"\b20\d{2}\b")
 ROUND_PATTERN = re.compile(r"\b(?:round|r)\s*([1-4])\b", re.IGNORECASE)
+RANK_VALUE_PATTERN = re.compile(
+    r"\brank\s*(?:(?:is|of|no\.?|number)\s*)?[:=]?\s*([\d,]+)\b"
+    r"|\b([\d,]+)\s+(?:(?:cet|kcet|comedk)\s+)?rank\b",
+    re.IGNORECASE,
+)
 NON_BE_PROGRAM = re.compile(
     r"\b(?:mba|mca|vlsi|ph\.?\s*d|research)\b", re.IGNORECASE
 )
@@ -381,14 +394,14 @@ BRANCH_PATTERNS = (
     (
         "Electronics & Communication Engineering",
         re.compile(
-            r"\b(?:ece|electronics\s*(?:and|&)\s*communication)\b",
+            r"\b(?:ece|electronics\s*(?:(?:and|&)\s*)?communication)\b",
             re.IGNORECASE,
         ),
     ),
     (
         "Electronics & Instrumentation Engineering",
         re.compile(
-            r"\b(?:eie|electronics\s*(?:and|&)\s*instrumentation)\b",
+            r"\b(?:eie|electronics\s*(?:(?:and|&)\s*)?instrumentation)\b",
             re.IGNORECASE,
         ),
     ),
@@ -402,6 +415,16 @@ BRANCH_PATTERNS = (
         re.compile(r"\b(?:robotics|automation)\b", re.IGNORECASE),
     ),
 )
+RANK_BRANCH_NAMES = {
+    "CSE (AI & ML)": "CSE-AIML",
+    "Computer Science & Engineering": "CSE",
+    "Information Science & Engineering": "ISE",
+    "Electronics & Communication Engineering": "ECE",
+    "Electronics & Instrumentation Engineering": "E&IE",
+    "Mechanical Engineering": "Mechanical",
+    "Civil Engineering": "Civil",
+    "Robotics & Automation": "R&A",
+}
 
 
 def _format_rank(value):
@@ -498,6 +521,162 @@ def cutoff_table_for_branch(branch_label, year=None):
     if branch is None:
         raise ValueError(f"Unknown cutoff branch option: {branch_label}")
     return _format_cutoff_table(branch, year)
+
+
+def rank_range_options():
+    ranges = [(1, 1_000), (1_001, 5_000)]
+    start = 5_001
+    while start <= MAX_CUTOFF_RANK:
+        width = 5_000 if start <= 25_001 else 25_000
+        end = min(start + width - 1, MAX_CUTOFF_RANK)
+        ranges.append((start, end))
+        start = end + 1
+
+    return [
+        (f"{_format_rank(start)} – {_format_rank(end)}", start, end)
+        for start, end in ranges
+    ] + [
+        (f"Above Cutoff (> {_format_rank(MAX_CUTOFF_RANK)})", MAX_CUTOFF_RANK + 1, None)
+    ]
+
+
+def answer_rank_range(rank_min, rank_max):
+    combined_cutoffs = []
+    for branch in CUTOFF_BRANCH_LABELS.values():
+        ranks = [
+            rank
+            for year_data in CUTOFF_RANKS_BY_YEAR.values()
+            for rank in year_data.get(branch, {}).values()
+            if rank is not None
+        ]
+        if ranks:
+            combined_cutoffs.append((branch, median(ranks)))
+
+    if rank_max is None or rank_min > MAX_CUTOFF_RANK:
+        return (
+            "The selected rank is above the highest cutoff listed in the "
+            "available data, so regular merit cutoffs may not match. Consider "
+            "applying through the **Management Quota**. 2026–27 Management "
+            "Quota fees are **CSE/ECE/AIML: ₹3,49,360/-**, "
+            "**EIE/R&A: ₹2,01,710/-**, and **Mechanical/Civil: ₹1,51,710/-**. "
+            "Confirm current branch availability with JSSATEB."
+        )
+
+    combined_cutoffs.sort(key=lambda item: item[1])
+    likely = [
+        (RANK_BRANCH_NAMES[branch], cutoff)
+        for branch, cutoff in combined_cutoffs
+        if cutoff >= rank_max
+    ]
+    within_range = [
+        (RANK_BRANCH_NAMES[branch], cutoff)
+        for branch, cutoff in combined_cutoffs
+        if rank_min <= cutoff < rank_max
+    ]
+
+    if not likely and not within_range:
+        return (
+            "No branch's combined historical median cutoff reaches this rank "
+            "range. Category-specific cutoffs can differ; check the cutoff "
+            "for your category and admission year."
+        )
+
+    lines = [
+        "Based on historical cutoff data, using the combined median of the "
+        "supplied 2024–2026 cutoff rows across listed categories:"
+    ]
+    if likely:
+        recommendations = likely[:3]
+        formatted_recommendations = ", ".join(
+            f"{branch} (~{_format_rank(round(cutoff))})"
+            for branch, cutoff in recommendations
+        )
+        lines.append(
+            f"* **Strongest historical matches for the full range:** "
+            f"{formatted_recommendations}"
+        )
+        if len(likely) > len(recommendations):
+            lines.append(
+                "* Other branches have less competitive combined cutoffs "
+                "and may also be within reach."
+            )
+    if within_range:
+        formatted_range_matches = ", ".join(
+            f"{branch} (~{_format_rank(round(cutoff))})"
+            for branch, cutoff in within_range
+        )
+        lines.append(
+            f"* **Cutoff median falls inside your selected range:** "
+            f"{formatted_range_matches}"
+        )
+    lines.append(
+        "\nThese combined medians summarize the supplied category/year data; "
+        "actual cutoffs vary by category and year and are not an admission "
+        "guarantee."
+    )
+    return "\n".join(lines)
+
+
+def answer_rank_query(query, allow_bare_rank=False):
+    match = RANK_VALUE_PATTERN.search(query)
+    if match:
+        rank_text = match.group(1) or match.group(2)
+    elif allow_bare_rank and re.fullmatch(r"\s*[\d,]+\s*", query):
+        rank_text = query.strip()
+    else:
+        return None
+
+    rank = int(rank_text.replace(",", ""))
+    if rank <= 0:
+        return "Please enter a positive rank number."
+
+    branch = _requested_branch(query)
+    if branch is None:
+        return answer_rank_range(rank, rank)
+
+    branch_name = RANK_BRANCH_NAMES[branch]
+    if rank > MAX_CUTOFF_RANK:
+        return f"For **{branch_name}**, {answer_rank_range(rank, rank)}"
+
+    branch_ranks = [
+        cutoff
+        for year_data in CUTOFF_RANKS_BY_YEAR.values()
+        for cutoff in year_data.get(branch, {}).values()
+        if cutoff is not None
+    ]
+    combined_median = median(branch_ranks)
+    lowest_cutoff = min(branch_ranks)
+    highest_cutoff = max(branch_ranks)
+    if rank <= lowest_cutoff:
+        assessment = (
+            "better than every listed historical closing rank for this branch"
+        )
+    elif rank <= combined_median:
+        assessment = (
+            "at or better than the combined historical median cutoff for "
+            "this branch"
+        )
+    elif rank <= highest_cutoff:
+        assessment = (
+            "beyond the combined median, but some listed category/year "
+            "cutoffs extend far enough to include it"
+        )
+    else:
+        return (
+            f"For **{branch_name}**, rank **{_format_rank(rank)}** is beyond "
+            f"the highest supplied historical cutoff "
+            f"({_format_rank(highest_cutoff)}). The available data does not "
+            "show a match for this branch at that rank."
+        )
+
+    return (
+        f"For **{branch_name}**, rank **{_format_rank(rank)}** is {assessment}. "
+        f"The supplied 2024–2026 cutoff rows range from "
+        f"{_format_rank(lowest_cutoff)} to {_format_rank(highest_cutoff)}; "
+        f"their combined median is about {_format_rank(round(combined_median))}. "
+        "This is a historical estimate, not an allotment guarantee; the "
+        "applicable category, counselling year, and round matter."
+    )
 
 
 def answer_cutoff_query(query):

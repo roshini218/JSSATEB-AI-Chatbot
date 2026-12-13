@@ -135,6 +135,22 @@
       ]
     },
     {
+      "tag": "college_highlights_review",
+      "patterns": [
+        "Is JSS college good?",
+        "Is JSSATEB a good college?",
+        "How is JSSATEB?",
+        "Review of JSS Academy of Technical Education",
+        "Why join JSSATEB?",
+        "Should I choose JSSATEB for engineering?",
+        "Is JSS Academy of Technical Education Bengaluru good?",
+        "What are the strengths of JSSATEB?"
+      ],
+      "responses": [
+        "## 🎓 Why consider JSSATEB?\n\nJSS Academy of Technical Education, Bengaluru is a strong option for students looking for engineering or management studies, with established institutional backing and a focus on academic and professional development.\n\n* **Institution and location:** Backed by JSS Mahavidyapeetha, with an established campus on Dr. Vishnuvardhan Road, Bengaluru.\n* **Accreditation:** Affiliated to **VTU, Belagavi**, approved by **AICTE**, and accredited by **NAAC with A+ Grade**. Key undergraduate programs in **CSE, ECE, and E&IE** are accredited by **NBA**.\n* **Learning environment:** Modern laboratories and skill labs support practical learning.\n* **Career and student development:** Active Training & Placement support, regular industry workshops and guest lectures, and student development programs.\n\nAs with any college, the best fit depends on your preferred program, learning style, and goals. It’s worth comparing the specific course and speaking with current students before deciding."
+      ]
+    },
+    {
       "tag": "jssateb_principal",
       "patterns": [
         "Who is the current principal of JSSATEB?",
@@ -190,7 +206,7 @@
         "What should I check before applying to JSSATEB?"
       ],
       "responses": [
-        "## 🧭 Admission information plan\n\nChoose your program and admission route, check the relevant requirements, and confirm current deadlines, fees, eligibility, and documents with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk). The available admission checklist is dated **2024–25**, so confirm the current requirements before applying.\n\nThese are information-checking steps, not an official application sequence."
+        "## 🧭 Admission information plan\n\nChoose your program and admission route, check the relevant requirements, and confirm current deadlines, fees, eligibility, and documents with the Admission Help Desk. The available admission checklist is dated **2024–25**, so confirm the current requirements before applying.\n\nThese are information-checking steps, not an official application sequence."
       ]
     },
     {
@@ -236,7 +252,7 @@
         "CSE AIML admission", "Computer science and engineering"
       ],
       "responses": [
-        "## 💻 CSE, ISE & CSE (AIML)\n\n**What they are:** CSE means Computer Science & Engineering; ISE means Information Science & Engineering; CSE (AIML) means CSE (Artificial Intelligence & Machine Learning).\n\n**Intake:** CSE—240, ISE—180, and CSE (AIML)—120.\n\n**Fees (2026–27):** For CSE and CSE (AIML), CET total ₹1,35,360 (SNQ ₹47,360); COMED-K and Management total ₹3,49,360. I don’t have a confirmed first-year ISE fee. The listed second-year lateral-entry fee for CSE/ISE/CSE-AIML is ₹1,32,085 for 2025–26; the 2026–27 amount is unconfirmed.\n\nA separate postgraduate Data Science program and its fees are not confirmed."
+        "## 💻 CSE, ISE & CSE (AIML)\n\n**What they are:** CSE means Computer Science & Engineering; ISE means Information Science & Engineering; CSE (AIML) means CSE (Artificial Intelligence & Machine Learning).\n\n**Intake:** CSE—240, ISE—180, and CSE (AIML)—120.\n\n**Fees (2026–27):**\n* **CET — CSE / CSE (AIML):** Total ₹1,35,360 (SNQ ₹47,360).\n* **COMED-K — CSE / ECE / CSE (AIML):** Total ₹3,49,360.\n* **Management — CSE / ECE / CSE (AIML):** Total ₹3,49,360.\n* **ISE:** I don’t have a confirmed first-year fee.\n* **Lateral entry:** CSE/ISE/CSE-AIML was ₹1,32,085 for 2025–26; the 2026–27 amount is unconfirmed.\n\nA separate postgraduate Data Science program and its fees are not confirmed."
       ]
     },
     {
@@ -247,7 +263,7 @@
         "ECE fees and admission", "E&IE admission"
       ],
       "responses": [
-        "## 🔌 ECE & Electronics and Instrumentation Engineering\n\n**What they are:** Undergraduate B.E. branches—Electronics & Communication Engineering (ECE) and Electronics & Instrumentation Engineering (E&IE).\n\n**Intake:** ECE—180 and E&IE—60.\n\n**Fees (2026–27):** ECE is ₹1,35,360 through CET and ₹3,49,360 through COMED-K/Management. E&IE is ₹1,35,360 through CET and ₹2,01,710 through Management. Second-year lateral-entry fees are ECE ₹1,32,410 and E&IE ₹1,32,235 for 2025–26; the 2026–27 amounts are unconfirmed.\n\nM.Tech in VLSI Design & Embedded System has an intake of 12."
+        "## 🔌 ECE & Electronics and Instrumentation Engineering\n\n**What they are:** Undergraduate B.E. branches—Electronics & Communication Engineering (ECE) and Electronics & Instrumentation Engineering (E&IE).\n\n**Intake:** ECE—180 and E&IE—60.\n\n**Fees (2026–27):**\n* **CET — ECE / E&IE:** Total ₹1,35,360.\n* **COMED-K — ECE:** Total ₹3,49,360.\n* **Management — ECE:** Total ₹3,49,360.\n* **Management — E&IE:** Total ₹2,01,710.\n* **Lateral entry — ECE / E&IE:** ₹1,32,410 / ₹1,32,235 for 2025–26; 2026–27 amounts are unconfirmed.\n\nM.Tech in VLSI Design & Embedded System has an intake of 12."
       ]
     },
     {
@@ -258,7 +274,7 @@
         "Mechanical engineering fees", "Civil engineering fees"
       ],
       "responses": [
-        "## ⚙️ Mechanical, Civil & Robotics and Automation\n\nThese are undergraduate B.E. branches at JSSATEB.\n\n**Intake:** Mechanical—60, Civil—60, and Robotics & Automation—30.\n\n**Fees (2026–27):** CET total ₹1,35,360 for the listed categories. Management total is ₹1,51,710 for Mechanical/Civil and ₹2,01,710 for Robotics & Automation. Second-year lateral-entry fees are Mechanical/Robotics & Automation ₹1,32,735 and Civil ₹1,32,235 for 2025–26; the 2026–27 amounts are unconfirmed."
+        "## ⚙️ Mechanical, Civil & Robotics and Automation\n\nThese are undergraduate B.E. branches at JSSATEB.\n\n**Intake:** Mechanical—60, Civil—60, and Robotics & Automation—30.\n\n**Fees (2026–27):**\n* **CET — Mechanical / Civil / Robotics & Automation:** Total ₹1,35,360 for the listed categories.\n* **Management — Mechanical / Civil:** Total ₹1,51,710.\n* **Management — Robotics & Automation:** Total ₹2,01,710.\n* **Lateral entry — Mechanical / Robotics & Automation:** ₹1,32,735; **Civil:** ₹1,32,235 (2025–26). 2026–27 amounts are unconfirmed."
       ]
     },
     {
@@ -365,7 +381,7 @@
                 "Documents required for JSSATEB admission"
               ],
               "responses": [
-                "## 📑 Admission documents\n\nThe checklist is dated **2024–25**. Requirements may have changed, so confirm the current list before travelling.\n\nRequirements differ by admission route. Common items include:\n* Original academic and allotment documents for your route\n* **5 sets** of attested photocopies\n* Aadhaar Card — **2 copies**\n* Student bank account details — **2 copies**\n* Passport-size photos — **3**\n* Scanned originals in **JPG format**, up to **2 MB** and **200 dpi**\n\nAsk for the **Management**, **COMED-K**, **CET/KEA**, **DCET**, or **AICTE-PMSSS** checklist for route-specific requirements.\n\nConfirm current requirements with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+                "## 📑 Admission documents\n\nThe checklist is dated **2024–25**. Requirements may have changed, so confirm the current list before travelling.\n\nRequirements differ by admission route. Common items include:\n* Original academic and allotment documents for your route\n* **5 sets** of attested photocopies\n* Aadhaar Card — **2 copies**\n* Student bank account details — **2 copies**\n* Passport-size photos — **3**\n* Scanned originals in **JPG format**, up to **2 MB** and **200 dpi**\n\nAsk for the **Management**, **COMED-K**, **CET/KEA**, **DCET**, or **AICTE-PMSSS** checklist for route-specific requirements.\n\nConfirm current requirements with the Admission Help Desk."
               ]
             },
             {
@@ -378,7 +394,7 @@
                 "Management admission paperwork"
               ],
               "responses": [
-                "## 📑 Management-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Rank Card (CET / COMED-K)\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students)\n* Caste and Income Certificate (if applicable), Character Certificate, and 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET/COMED-K Entrance Exam Application final copy — 2 copies; Aadhaar Card — 2 copies; Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+                "## 📑 Management-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Rank Card (CET / COMED-K)\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students)\n* Caste and Income Certificate (if applicable), Character Certificate, and 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET/COMED-K Entrance Exam Application final copy — 2 copies; Aadhaar Card — 2 copies; Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the Admission Help Desk."
               ]
             },
             {
@@ -391,7 +407,7 @@
                 "COMEDK admission paperwork"
               ],
               "responses": [
-                "## 📑 COMED-K-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Seat Allotment Letter, Fee Receipt, and Rank Card\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and other relevant certificates (HKR / OBC)\n* 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* COMED-K Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+                "## 📑 COMED-K-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Seat Allotment Letter, Fee Receipt, and Rank Card\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and other relevant certificates (HKR / OBC)\n* 2nd PU / XII standard Transfer Certificate\n* 1st PU / XI standard Marks Card — original with 2 copies\n* COMED-K Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the Admission Help Desk."
               ]
             },
             {
@@ -404,7 +420,7 @@
                 "What papers should I submit after CET allotment?"
               ],
               "responses": [
-                "## 📑 CET/KEA-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and relevant category certificates for the allotted quota\n* 2nd PU / XII standard Transfer Certificate; attested copies as per the verification slip — 1 set\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET Application final copy — 2 copies; Aadhaar Card — 2 copies; Student's Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nSubmit originals according to the KEA verification slip and update the college joining report through the KEA portal after admission. Keep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+                "## 📑 CET/KEA-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* 2nd PU / XII standard Marks Card and SSLC / X standard Marks Card\n* Migration Certificate (for non-PU Board students); Provisional Certificate (if applicable)\n* Study Certificates (7 years including 2nd PU for Karnataka students), Character Certificate, and relevant category certificates for the allotted quota\n* 2nd PU / XII standard Transfer Certificate; attested copies as per the verification slip — 1 set\n* 1st PU / XI standard Marks Card — original with 2 copies\n* CET Application final copy — 2 copies; Aadhaar Card — 2 copies; Student's Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nSubmit originals according to the KEA verification slip and update the college joining report through the KEA portal after admission. Keep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the Admission Help Desk."
               ]
             },
             {
@@ -417,7 +433,7 @@
                 "What documents for diploma admission?"
               ],
               "responses": [
-                "## 📑 DCET-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* Diploma Marks Cards (all semesters including backlogs) and SSLC / X standard Marks Card\n* Provisional Diploma Certificate\n* Study Certificates (7 years including Diploma)\n* Relevant category certificates for the allotted quota\n* Diploma Transfer Certificate; attested copies as per verification slip — 1 set\n* CET Application — 2 copies; Aadhaar Card — 2 copies; Student Bank passbook (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+                "## 📑 DCET-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Provisional admission order issued by KEA\n* Diploma Marks Cards (all semesters including backlogs) and SSLC / X standard Marks Card\n* Provisional Diploma Certificate\n* Study Certificates (7 years including Diploma)\n* Relevant category certificates for the allotted quota\n* Diploma Transfer Certificate; attested copies as per verification slip — 1 set\n* CET Application — 2 copies; Aadhaar Card — 2 copies; Student Bank passbook (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the Admission Help Desk."
               ]
             },
             {
@@ -430,7 +446,7 @@
                 "What papers are needed for PMSSS admission?"
               ],
               "responses": [
-                "## 📑 AICTE-PMSSS-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Seat Allotment Letter\n* 12th / XII standard Marks Card and 10th / X standard Marks Card\n* Migration Certificate, Provisional Certificate, and Character Certificate\n* Income Certificate, Domicile Certificate, and other relevant certificates (OBC)\n* 12th / XII standard Transfer Certificate\n* AICTE-PMSSS Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the [Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+                "## 📑 AICTE-PMSSS-allotted admission checklist\n\n**Checklist year: 2024–25.** Bring original documents with **5 sets of photocopies**:\n\n* Seat Allotment Letter\n* 12th / XII standard Marks Card and 10th / X standard Marks Card\n* Migration Certificate, Provisional Certificate, and Character Certificate\n* Income Certificate, Domicile Certificate, and other relevant certificates (OBC)\n* 12th / XII standard Transfer Certificate\n* AICTE-PMSSS Application final copy — 2 copies; Aadhaar Card — 2 copies; Student Bank Account details (covering page) — 2 copies; Passport-size photos — 3\n\nKeep originals scanned as **JPG, up to 2 MB, 200 dpi**. Requirements may have changed; confirm the current list with the Admission Help Desk."
               ]
             },
     {
@@ -500,6 +516,33 @@
       ],
       "responses": [
         "🧾 **Other Fee Break-up for 2026–27 (Total: ₹20,000.00)**\n*Ref: JSSATEB/ADMIN/2026-27/674 (Date: 02.07.2026)*\n1. Campus Maintenance Fees: **₹6,000.00**\n2. Equipment Maintenance Fee (Lab/Workshop): **₹5,000.00**\n3. Library Development Fee (Book bank): **₹1,500.00**\n4. Sports & Student Development Fee: **₹1,500.00**\n5. Internet Usage Fees: **₹1,000.00**\n6. Parents, Students Association Fee: **₹1,000.00**\n7. Institution Social Responsibility Fund (ISRF): **₹1,000.00**\n8. ERP: **₹1,000.00**\n9. Application Fee: **₹500.00**\n10. Magazine, JSSMVP & College Calendar: **₹500.00**\n11. Alumni Association Fee: **₹500.00**\n12. Induction Programme: **₹500.00**"
+      ]
+    },
+    {
+      "tag": "jokes",
+      "patterns": [
+        "Tell me a joke",
+        "Give me a joke",
+        "Make me laugh",
+        "Joke please",
+        "Funny joke",
+        "Can you tell me a joke?",
+        "Share a tech joke",
+        "Tell me something funny",
+        "I need a joke",
+        "Do you know any jokes?"
+      ],
+      "responses": [
+        "Why did the computer go to the doctor? It caught a virus.",
+        "Why did the programmer quit their job? They didn’t get arrays.",
+        "Why was the computer cold? It left its Windows open.",
+        "Why did the Wi-Fi break up with the router? There was no connection.",
+        "Why did the engineer bring a ladder to class? They wanted to reach a higher level.",
+        "Why did the math book look worried? It had too many problems.",
+        "Why do programmers prefer dark mode? Because light attracts bugs.",
+        "Why did the robot visit the library? It wanted to improve its byte-sized vocabulary.",
+        "Why did the student bring a pencil to the coding exam? In case they needed to draw a new line.",
+        "What did one computer say to the other during a tough day? Hang in there—this too shall cache."
       ]
     },
     {

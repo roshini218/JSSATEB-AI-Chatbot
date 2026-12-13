@@ -8,6 +8,7 @@ import numpy as np
 from streamlit.testing.v1 import AppTest
 
 import app
+from chatbot import CollegeChatbot, clean_text as chatbot_clean_text
 
 
 class FakeResponse:
@@ -58,7 +59,7 @@ class AppAnswerTests(unittest.TestCase):
         ).run()
         self.assertFalse(app_test.exception)
 
-        app_test.button(key="example-question-General-2").click().run()
+        app_test.button(key="example-question-General & Fun-2").click().run()
 
         self.assertFalse(app_test.exception)
         self.assertEqual(
@@ -66,6 +67,22 @@ class AppAnswerTests(unittest.TestCase):
             {"role": "user", "content": "4 * 8"},
         )
         self.assertIn("**32**", app_test.session_state["messages"][1]["content"])
+
+    def test_typed_chat_input_is_not_overridden_by_quick_prompt(self):
+        app_test = AppTest.from_file(
+            os.path.join(os.path.dirname(__file__), "..", "app.py"),
+            default_timeout=10,
+        ).run()
+        self.assertFalse(app_test.exception)
+
+        app_test.button(key="quick-prompt-0").click().run()
+        app_test.chat_input[0].set_value("Capital of India").run()
+
+        self.assertFalse(app_test.exception)
+        self.assertEqual(
+            app_test.session_state["messages"][-2],
+            {"role": "user", "content": "Capital of India"},
+        )
 
     def test_contact_paraphrases_return_admission_contacts(self):
         for question in (
@@ -82,6 +99,108 @@ class AppAnswerTests(unittest.TestCase):
     def test_common_spelling_error_still_answers(self):
         answer = app.get_response("What is the captial of India?")
         self.assertIn("New Delhi", answer)
+
+    def test_typo_normalization_handles_adjacent_and_transposed_errors(self):
+        expected = app.clean_text("capital of india")
+        for typo in ("csptial of india", "captial of india"):
+            with self.subTest(typo=typo):
+                self.assertEqual(expected, app.clean_text(typo))
+                self.assertEqual(expected, chatbot_clean_text(typo))
+
+        admission = app.clean_text("admission details")
+        self.assertEqual(admission, app.clean_text("admision details"))
+        self.assertEqual(admission, chatbot_clean_text("admision details"))
+
+    def test_us_capital_typo_returns_the_fact_without_links(self):
+        answer = app.get_response("captial of us")
+        self.assertIn("Washington, D.C.", answer)
+        self.assertNotIn("https://", answer)
+
+    def test_ambiguous_admission_typo_asks_for_program_instead_of_guessing(self):
+        answer = app.get_response("admision details")
+        self.assertIn("Which program", answer)
+        self.assertNotIn("Undergraduate B.E. programs", answer)
+        self.assertNotIn("can’t confirm", answer)
+
+    def test_random_gibberish_uses_fallback_instead_of_an_unrelated_intent(self):
+        with patch.object(app, "search_openhermes", return_value=None), patch.object(
+            app, "search_dailydialog", return_value=None
+        ), patch.object(app, "fetch_general_knowledge", return_value=None):
+            answer = app.get_response("qzxvly asdfgh")
+
+        self.assertIn("not completely sure", answer)
+        self.assertNotIn("Undergraduate B.E. programs", answer)
+
+    def test_rank_eligibility_prompts_for_rank_and_renders_clickable_options(self):
+        for query in (
+            "which branch can I get?",
+            "am I eligible?",
+            "am I eligible for CSE?",
+            "can i get cse with my cet rank",
+            "branch eligibility by rank",
+            "what branch will I get for my rank?",
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(
+                    "What is your rank?",
+                    app.get_response(query),
+                )
+
+        app_test = AppTest.from_file(
+            os.path.join(os.path.dirname(__file__), "..", "app.py"),
+            default_timeout=10,
+        ).run()
+        app_test.chat_input[0].set_value("which branch can I get?").run()
+        self.assertEqual(
+            "What is your rank?",
+            app_test.session_state["messages"][1]["content"],
+        )
+        self.assertTrue(app_test.session_state["messages"][1]["rank_range_selector"])
+        app_test.button(key="rank-range-1-0").click().run()
+        self.assertIn(
+            "historical cutoff data",
+            app_test.session_state["messages"][1]["rank_range_result"],
+        )
+
+    def test_specific_cet_rank_is_checked_against_the_requested_branch(self):
+        answer = app.get_response("can i get cse with my cet rank 678")
+        self.assertIn("For **CSE**, rank **678**", answer)
+        self.assertIn("better than every listed historical closing rank", answer)
+        self.assertIn("not an allotment guarantee", answer)
+        self.assertNotIn("ISE", answer)
+
+        follow_up = app.get_response(
+            "678",
+            history=[
+                {"role": "user", "content": "can i get cse with my cet rank"},
+                {"role": "assistant", "content": "What is your rank?"},
+            ],
+        )
+        self.assertIn("For **CSE**, rank **678**", follow_up)
+
+    def test_rank_range_extends_through_cutoff_data_and_management_fallback(self):
+        options = app.rank_range_options()
+        self.assertEqual("1 – 1,000", options[0][0])
+        self.assertIn("253,082", options[-1][0])
+        answer = app.answer_rank_range(253_083, None)
+        self.assertIn("regular merit cutoffs may not match", answer)
+        self.assertIn("Management Quota", answer)
+        self.assertIn("CSE/ECE/AIML: ₹3,49,360/-", answer)
+        self.assertIn("EIE/R&A: ₹2,01,710/-", answer)
+        self.assertIn("Mechanical/Civil: ₹1,51,710/-", answer)
+
+    def test_rank_recommendations_use_combined_cutoffs_and_change_by_range(self):
+        top_rank_answer = app.answer_rank_range(1, 1_000)
+        self.assertIn("CSE (~21,612)", top_rank_answer)
+        self.assertIn("CSE-AIML (~22,674)", top_rank_answer)
+        self.assertIn("ISE (~28,722)", top_rank_answer)
+        self.assertNotIn("Civil (~140,168)", top_rank_answer)
+
+        higher_rank_answer = app.answer_rank_range(50_001, 60_000)
+        self.assertIn("Mechanical (~109,604)", higher_rank_answer)
+        self.assertIn("Civil (~140,168)", higher_rank_answer)
+        self.assertIn("E&IE (~57,993)", higher_rank_answer)
+        self.assertNotIn("CSE (~21,612)", higher_rank_answer)
 
     def test_jssateb_principal_question_variants_return_name_without_provenance(self):
         for question in (
@@ -279,7 +398,8 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("Choose the program", general_plan)
         self.assertIn("Identify the admission route", general_plan)
         self.assertIn("not a required application sequence", general_plan)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", general_plan)
+        self.assertIn("Admission Help Desk", general_plan)
+        self.assertNotIn("https://", general_plan)
 
         route_plan = app.get_response(
             "How do I plan B.E. admission through CET?"
@@ -287,13 +407,16 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("current requirements for **B.E.**", route_plan)
         self.assertIn("for **CET/KEA**", route_plan)
         self.assertIn("2024–25", route_plan)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", route_plan)
+        self.assertIn("Admission Help Desk", route_plan)
+        self.assertNotIn("https://", route_plan)
 
     def test_trained_model_has_eligibility_and_planning_intents(self):
         cases = (
             ("What are the eligibility requirements for B.E.?", "be_eligibility"),
             ("What is the JSSATEB B.E. cutoff?", "be_cutoff"),
             ("How should I plan JSSATEB admission?", "admission_information_plan"),
+            ("Give me a joke", "jokes"),
+            ("Is JSS college good?", "college_highlights_review"),
             ("What is the SNQ quota for JSSATEB B.E.?", "ug_admissions"),
             (
                 "How many seats are there in each undergraduate branch?",
@@ -319,6 +442,15 @@ class AppAnswerTests(unittest.TestCase):
             for response in intent["responses"]:
                 with self.subTest(tag=intent["tag"]):
                     self.assertIsNone(provenance.search(response))
+
+    def test_only_admission_helpdesk_intent_contains_a_portal_url(self):
+        for intent in app.data["intents"]:
+            with self.subTest(tag=intent["tag"]):
+                serialized = json.dumps(intent)
+                if intent["tag"] == "admission_helpdesk":
+                    self.assertIn("https://jssateb.ac.in/pview/help_desk", serialized)
+                else:
+                    self.assertNotIn("https://", serialized)
 
     def test_multiple_typos_in_admission_query_are_normalized(self):
         answer = app.get_response("computer scince admision")
@@ -363,6 +495,71 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("**Fees (2026–27):**", answer)
         self.assertIn("₹3,49,360", answer)
         self.assertNotIn("official source", answer.lower())
+
+    def test_joke_requests_return_jokes_instead_of_engineering_intents(self):
+        answer = app.get_response("give me a joke")
+        jokes_intent = next(
+            intent for intent in app.data["intents"] if intent["tag"] == "jokes"
+        )
+        self.assertIn(answer, jokes_intent["responses"])
+        self.assertNotIn("Mechanical", answer)
+        self.assertNotIn("Civil Engineering", answer)
+
+        chatbot = CollegeChatbot()
+        chatbot_answer = chatbot.get_response("give me a joke")
+        self.assertIn(chatbot_answer, jokes_intent["responses"])
+        self.assertNotIn("Mechanical", chatbot_answer)
+        self.assertNotIn("Civil Engineering", chatbot_answer)
+
+    def test_comedk_branch_fee_queries_always_use_the_2026_27_fee_intent(self):
+        for question in (
+            "comedk fees for CSE ECE ml",
+            "COMED-K fee for CSE, ECE and AIML",
+        ):
+            with self.subTest(question=question):
+                answer = app.get_response(question)
+                self.assertIn("2026–27 (COMED-K Quota)", answer)
+                self.assertIn("₹3,49,360/-", answer)
+                self.assertIn("₹27,360/-", answer)
+                self.assertNotIn("MBA teaching", answer)
+                self.assertNotIn("learning innovations", answer)
+                self.assertIsNone(
+                    app.search_source_knowledge(app.clean_text(question))
+                )
+
+        documents = app.get_response("COMED-K CSE admission documents")
+        self.assertIn("COMED-K-allotted admission checklist", documents)
+
+        chatbot = CollegeChatbot()
+        chatbot_answer = chatbot.get_response("COMED-K fee for CSE, ECE and AIML")
+        self.assertIn("2026–27 (COMED-K Quota)", chatbot_answer)
+        self.assertIn("₹27,360/-", chatbot_answer)
+
+    def test_jssateb_review_queries_return_institutional_highlights(self):
+        for question in (
+            "is JSS college good?",
+            "how is JSSATEB?",
+            "review of JSS Academy of Technical Education",
+            "why join JSSATEB?",
+        ):
+            with self.subTest(question=question):
+                answer = app.get_response(question)
+                self.assertIn("NAAC with A+ Grade", answer)
+                self.assertIn("NBA", answer)
+                self.assertIn("VTU, Belagavi", answer)
+                self.assertIn("Training & Placement", answer)
+                self.assertIn("skill labs", answer)
+                self.assertNotIn("I can’t confirm that JSSATEB detail", answer)
+
+    def test_branch_fee_details_use_aligned_quota_bullets(self):
+        cse = app.get_response("CSE fees and admission")
+        self.assertIn("* **CET — CSE / CSE (AIML):**", cse)
+        self.assertIn("* **COMED-K — CSE / ECE / CSE (AIML):**", cse)
+        self.assertIn("* **Management — CSE / ECE / CSE (AIML):**", cse)
+
+        mechanical = app.get_response("Mechanical engineering fees")
+        self.assertIn("* **CET — Mechanical / Civil / Robotics & Automation:**", mechanical)
+        self.assertIn("* **Management — Mechanical / Civil:**", mechanical)
 
     def test_undergraduate_facts_are_answered_without_source_language(self):
         snq = app.get_response("What is the SNQ quota for JSSATEB B.E. admission?")
@@ -447,7 +644,8 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("CET/KEA", answer)
         self.assertIn("DCET", answer)
         self.assertIn("AICTE-PMSSS", answer)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
+        self.assertIn("Admission Help Desk", answer)
+        self.assertNotIn("https://", answer)
 
     def test_route_specific_admission_document_checklists_do_not_mix_routes(self):
         cases = (
@@ -513,7 +711,8 @@ class AppAnswerTests(unittest.TestCase):
 
         self.assertIn("* ", revised)
         self.assertIn("2024–25", revised)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", revised)
+        self.assertIn("Admission Help Desk", revised)
+        self.assertNotIn("https://", revised)
         self.assertIn("Requirements may have changed", revised)
         self.assertNotIn("admission documents req 2024.pdf", revised)
         self.assertRegex(revised, r"\n\nThe checklist is dated")
@@ -549,7 +748,8 @@ class AppAnswerTests(unittest.TestCase):
 
         self.assertIn("* ", revised)
         self.assertIn("Original academic and allotment documents", revised)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", revised)
+        self.assertIn("Admission Help Desk", revised)
+        self.assertNotIn("https://", revised)
         self.assertRegex(revised, r"## 📑 Admission documents\n\nThe checklist")
         self.assertNotRegex(revised, r"\n\* The checklist")
 
@@ -689,7 +889,8 @@ class AppAnswerTests(unittest.TestCase):
             )
 
         self.assertIn("I can’t confirm that JSSATEB detail", answer)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
+        self.assertIn("Admission Help Desk", answer)
+        self.assertNotIn("https://", answer)
         self.assertIn("ask about a specific course, quota, eligibility, fee", answer)
         self.assertNotIn("Gemini API key", answer)
 
@@ -697,7 +898,8 @@ class AppAnswerTests(unittest.TestCase):
         answer = app.get_response("Does JSSATEB offer scholarships?")
         self.assertIn("can’t confirm a current scholarship scheme or amount", answer)
         self.assertIn("scholarship scheme name", answer)
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
+        self.assertIn("Admission Help Desk", answer)
+        self.assertNotIn("https://", answer)
         self.assertNotIn("Gemini API key", answer)
 
     def test_mba_scholarship_answer_is_specific_and_separates_quota_from_amount(self):
@@ -709,7 +911,8 @@ class AppAnswerTests(unittest.TestCase):
         self.assertIn("50% through PGCET and 50% through Management quota", answer)
         self.assertIn("Those are seat shares, not scholarship amounts", answer)
         self.assertNotIn("official MBA page", answer.lower())
-        self.assertIn("https://jssateb.ac.in/pview/help_desk", answer)
+        self.assertIn("Admission Help Desk", answer)
+        self.assertNotIn("https://", answer)
         self.assertNotIn("I don’t have verified information", answer)
 
     def test_unknown_admission_detail_and_dates_trigger_grounded_search(self):
@@ -731,7 +934,14 @@ class AppAnswerTests(unittest.TestCase):
     def test_college_fallback_uses_google_without_showing_provenance(self):
         payload = {
             "candidates": [{
-                "content": {"parts": [{"text": "The official page lists admission details."}]},
+                "content": {
+                    "parts": [{
+                        "text": (
+                            "The official page lists admission details. "
+                            "[Official source](https://jssateb.ac.in/pview/help_desk) [1]"
+                        )
+                    }]
+                },
                 "groundingMetadata": {
                     "groundingChunks": [
                         {"web": {
@@ -764,6 +974,7 @@ class AppAnswerTests(unittest.TestCase):
         self.assertNotIn("page", answer.lower())
         self.assertNotIn("https://", answer)
         self.assertNotIn("evil.example", answer)
+        self.assertNotIn("Official source", answer)
         request_payload = json.loads(urlopen.call_args.args[0].data)
         self.assertEqual([{"google_search": {}}], request_payload["tools"])
 

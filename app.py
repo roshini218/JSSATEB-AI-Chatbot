@@ -1,5 +1,4 @@
 import ast
-import difflib
 import json
 import operator
 import os
@@ -9,26 +8,33 @@ import re
 import urllib.parse
 import urllib.request
 import urllib.error
-import nltk
 import streamlit as st
-from nltk.stem import WordNetLemmatizer
 from sklearn.metrics.pairwise import cosine_similarity
 from admission_reasoning import (
     answer_be_eligibility,
+    answer_rank_eligibility_query,
     answer_scholarship_question,
     answer_undergraduate_page_question,
     create_admission_plan,
+    is_college_review_question,
+    is_comedk_fee_question,
+    RANK_ELIGIBILITY_PROMPT,
 )
+from chatbot import is_joke_request
+from text_normalization import clean_text as normalize_clean_text
+from text_normalization import fix_word as normalize_word
 from cutoff_reasoning import (
     CUTOFF_BRANCH_LABELS,
     CUTOFF_BRANCH_SELECTION_PROMPT,
+    answer_rank_range,
     answer_cutoff_query,
+    answer_rank_query,
     cutoff_table_for_branch,
+    rank_range_options,
     requested_cutoff_year,
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-lemmatizer = WordNetLemmatizer()
 
 with open(os.path.join(BASE_DIR, 'chatbot_model.pkl'), 'rb') as f:
     vectorizer, model, data = pickle.load(f)
@@ -52,30 +58,6 @@ def search_dailydialog(query):
     if sims[best_idx] >= 0.45:
         return f"💬 {dd_answers[best_idx]}"
     return None
-
-SLANG_AND_TYPO_MAP = {
-    "r": "are", "u": "you", "ur": "your", "pls": "please", "plz": "please",
-    "thx": "thanks", "thnx": "thanks", "ty": "thank you", "clg": "college",
-    "adm": "admission",     "dept": "department",
-    "info": "information", "whats": "what is", "wht": "what",
-    "hw": "how", "yr": "year", "mgmt": "management", "bro": "", "brooo": "",
-    "captial": "capital", "capitol": "capital", "aminal": "animal",
-    "definaton": "definition", "defination": "definition",
-    "capitla": "capital", "instaed": "instead", "admisson": "admission",
-    "admisison": "admission", "admissin": "admission", "admn": "admission",
-    "quiry": "query", "inquery": "inquiry", "enqiry": "enquiry",
-    "pepole": "people", "peple": "people", "contct": "contact",
-    "conatct": "contact", "whome": "whom", "shud": "should", "cal": "call",
-    "us": "united states", "usa": "united states", "uk": "united kingdom",
-    "uae": "united arab emirates",
-    "cse": "computer science engineering",
-    "ise": "information science engineering",
-    "aiml": "artificial intelligence machine learning",
-    "ece": "electronics communication engineering",
-    "eie": "electronics instrumentation engineering",
-    "mech": "mechanical engineering",
-    "me": "mechanical engineering"
-}
 
 KNOWN_VOCAB = [
     "capital", "country", "definition", "computer", "admission", "structure",
@@ -107,27 +89,14 @@ def get_model_vocabulary():
 
 
 MODEL_VOCAB = get_model_vocabulary()
+NORMALIZATION_VOCAB = set(KNOWN_VOCAB) | MODEL_VOCAB
 
 
 def fix_word(word):
-    if word in SLANG_AND_TYPO_MAP:
-        return SLANG_AND_TYPO_MAP[word]
-    if len(word) >= 5:
-        matches = difflib.get_close_matches(
-            word, KNOWN_VOCAB + sorted(MODEL_VOCAB), n=1, cutoff=0.82
-        )
-        if matches:
-            return matches[0]
-    return word
+    return normalize_word(word, NORMALIZATION_VOCAB)
 
 def clean_text(text):
-    text = text.lower().strip()
-    text = re.sub(r'\b(h+i+|h+e+y+|y+o+)\b', lambda m: m.group(0)[0] + m.group(0)[-1], text)
-    text = re.sub(r'(.)\1{2,}', r'\1\1', text)
-    words = re.findall(r'[a-z0-9]+', text)
-    expanded = [fix_word(w) for w in words]
-    tokens = nltk.word_tokenize(" ".join(expanded))
-    return " ".join([lemmatizer.lemmatize(w) for w in tokens if w.isalnum()])
+    return normalize_clean_text(text, NORMALIZATION_VOCAB)
 
 # --- Safe Symbolic Math Evaluator ---
 OPS = {
@@ -261,13 +230,13 @@ def ask_gemini_llm(prompt, api_key, history, jssate_search=False):
     if not has_official_grounding:
         return (
             "I can’t confirm that detail. Please contact the "
-            "[JSSATEB Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+            "JSSATEB Admission Help Desk."
         )
     answer = _remove_response_provenance(answer)
     if not answer:
         return (
             "I can’t confirm that detail. Please contact the "
-            "[JSSATEB Admission Help Desk](https://jssateb.ac.in/pview/help_desk)."
+            "JSSATEB Admission Help Desk."
         )
     return answer
 
@@ -286,11 +255,25 @@ def search_openhermes(query):
 # --- Smart Wikipedia Search + Summary Retriever ---
 def fetch_general_knowledge(query):
     words = re.findall(r'[a-zA-Z0-9]+', query.lower())
-    normalized = " ".join(fix_word(w) for w in words if w not in {"please", "pls", "plz", "bro", "daa", "i", "told", "asked", "meant"})
+    normalized = " ".join(
+        fix_word(word)
+        for word in words
+        if word not in {
+            "please", "pls", "plz", "bro", "daa", "i", "told", "asked", "meant"
+        }
+    )
     
     m_cap = re.search(r'capital\s+of\s+(?:the\s+)?(.+)', normalized)
     if m_cap:
         place = m_cap.group(1).strip()
+        known_capitals = {
+            "united states": "Washington, D.C.",
+        }
+        if place in known_capitals:
+            return (
+                f"📚 **General Knowledge — Capital of {place.title()}**\n\n"
+                f"The capital of {place.title()} is {known_capitals[place]}"
+            )
         search_term = place
     else:
         m_full = re.search(r'full\s*form\s*(?:of)?\s+(.+)', normalized)
@@ -339,6 +322,7 @@ COLLEGE_INTENT_TAGS = {
     "admission_dates", "ug_admissions", "branch_cse_aiml_ise", "branch_ece_eie",
     "branch_mech_civil_ra", "pg_admissions", "pg_mba_mca", "evening_college",
     "research_programs", "admission_helpdesk", "comedk_fee_2026_27",
+    "college_highlights_review",
     "management_fee_2026_27", "cet_fee_2026_27", "lateral_entry_fee",
     "other_fee_breakup", "college_overview", "jssateb_principal", "be_cutoff",
     "be_eligibility", "admission_information_plan", "mba_program", "mca_program",
@@ -357,7 +341,7 @@ ADMISSION_DOCUMENT_QUESTION = re.compile(
 SOURCE_KNOWLEDGE_SCOPES = (
     (
         re.compile(
-            r"\b(?:teaching|learning|innovation|innovations|semester|subject|"
+            r"\b(?:teaching|innovation|innovations|semester|subject|"
             r"learning style|teaching method)\b",
             re.IGNORECASE,
         ),
@@ -523,11 +507,15 @@ def admission_contact_response():
     return random.choice(helpdesk["responses"])
 
 
+def intent_response(tag):
+    intent = next(intent for intent in data["intents"] if intent["tag"] == tag)
+    return random.choice(intent["responses"])
+
+
 def unknown_jssateb_response():
     return (
         "🎓 I can’t confirm that JSSATEB detail. Please contact the "
-        "[Admission Help Desk]"
-        "(https://jssateb.ac.in/pview/help_desk) or ask about a specific course, "
+        "JSSATEB Admission Help Desk or ask about a specific course, "
         "quota, eligibility, fee, admission date, or contact."
     )
 
@@ -559,7 +547,11 @@ def _remove_response_provenance(text):
     lines = [
         line
         for line in text.splitlines()
-        if not re.match(r"\s*(?:\*\*)?(?:sources?|references?)\s*:", line, re.I)
+        if not re.match(
+            r"\s*(?:\*\*)?(?:sources?|references?)(?:\*\*)?\s*:",
+            line,
+            re.I,
+        )
         and not re.match(
             r"\s*(?:[*-]\s*)?\[[^\]]*(?:page|source|website|PDF)[^\]]*\]\("
             r"https?://",
@@ -567,7 +559,11 @@ def _remove_response_provenance(text):
             re.IGNORECASE,
         )
     ]
-    return "\n".join(lines).strip()
+    text = "\n".join(lines)
+    text = re.sub(r"\[[^\]]+\]\(https?://[^)]+\)", "", text)
+    text = re.sub(r"https?://\S+", "", text)
+    text = re.sub(r"\s*\[\d+\]", "", text)
+    return text.strip()
 
 
 def _make_bullets(text):
@@ -921,6 +917,48 @@ def get_response(user_input, api_key="", history=None):
     cleaned = clean_text(user_input)
     if not cleaned:
         return "⚠️ Please enter a valid question, math expression, or greeting!"
+    rule_query = re.sub(
+        r"[a-z0-9]+",
+        lambda match: fix_word(match.group(0)),
+        user_input.lower(),
+    )
+
+    if (
+        history
+        and history[-1].get("role") == "assistant"
+        and history[-1].get("content") == RANK_ELIGIBILITY_PROMPT
+    ):
+        previous_question = next(
+            (
+                message.get("content", "")
+                for message in reversed(history[:-1])
+                if message.get("role") == "user"
+            ),
+            "",
+        )
+        rank_response = answer_rank_query(
+            f"{previous_question} {user_input}",
+            allow_bare_rank=True,
+        )
+        if rank_response is not None:
+            return rank_response
+
+    if re.fullmatch(
+        r"(?:jssateb\s+)?admission(?:s)?"
+        r"(?:\s+(?:detail|details|information|process|procedure))?",
+        cleaned,
+    ):
+        return (
+            "Which program do you mean—B.E., MBA, MCA, Evening College, "
+            "or Research?"
+        )
+
+    if is_joke_request(user_input):
+        return intent_response("jokes")
+    if is_college_review_question(cleaned):
+        return intent_response("college_highlights_review")
+    if is_comedk_fee_question(cleaned):
+        return intent_response("comedk_fee_2026_27")
 
     pdf_reply = _pdf_attachment_reply(user_input, history or [])
     if pdf_reply is not None:
@@ -930,11 +968,18 @@ def get_response(user_input, api_key="", history=None):
     if edited_response is not None:
         return edited_response
 
-    cutoff_response = answer_cutoff_query(user_input)
+    rank_prompt = answer_rank_eligibility_query(rule_query)
+    if rank_prompt is not None:
+        rank_response = answer_rank_query(rule_query)
+        if rank_response is not None:
+            return rank_response
+        return rank_prompt
+
+    cutoff_response = answer_cutoff_query(rule_query)
     if cutoff_response is not None:
         return cutoff_response
 
-    eligibility_response = answer_be_eligibility(user_input)
+    eligibility_response = answer_be_eligibility(rule_query)
     if eligibility_response is not None:
         return eligibility_response
 
@@ -964,7 +1009,7 @@ def get_response(user_input, api_key="", history=None):
         )
         return random.choice(snq_fee_intent["responses"])
 
-    undergraduate_response = answer_undergraduate_page_question(user_input)
+    undergraduate_response = answer_undergraduate_page_question(rule_query)
     if undergraduate_response is not None:
         return undergraduate_response
 
@@ -1128,22 +1173,159 @@ def get_response(user_input, api_key="", history=None):
     )
 
 # --- Streamlit UI ---
-st.set_page_config(page_title="JSSATEB Hybrid AI Chatbot", page_icon="🎓", layout="centered")
+st.set_page_config(
+    page_title="JSSATEB Admission Navigator",
+    page_icon="🎓",
+    layout="wide",
+)
 
-st.markdown("""
+st.markdown(
+    """
 <style>
-    .main-banner {
-        background: linear-gradient(135deg, #1e3a8a, #2563eb);
-        padding: 1.4rem;
-        border-radius: 12px;
-        color: white;
-        margin-bottom: 1rem;
+    .stApp {
+        color: #f4f7ff;
+        background-color: #080d1a;
+        background-image:
+            radial-gradient(ellipse at 12% 12%, rgba(147, 51, 234, 0.25), transparent 30%),
+            radial-gradient(ellipse at 94% 24%, rgba(6, 182, 212, 0.18), transparent 27%),
+            repeating-radial-gradient(ellipse at -8% 96%, transparent 0 18px, rgba(217, 70, 239, 0.10) 19px 20px, transparent 21px 28px),
+            linear-gradient(rgba(100, 116, 139, 0.065) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(100, 116, 139, 0.065) 1px, transparent 1px),
+            linear-gradient(135deg, #080d1a, #111b30 58%, #090e1b);
+        background-size: auto, auto, 560px 460px, 44px 44px, 44px 44px, cover;
+        background-position: 0 0, right top, left bottom, 0 0, 0 0, 0 0;
+        background-attachment: fixed;
     }
-    .main-banner h2 { margin: 0; font-size: 1.6rem; color: #ffffff; }
-    .main-banner p { margin: 0.4rem 0 0 0; font-size: 0.95rem; color: #dbeafe; }
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {
+        background: transparent;
+    }
+    [data-testid="stHeader"] {
+        background: rgba(8, 13, 26, 0.42);
+    }
+    [data-testid="stMainBlockContainer"] {
+        max-width: 1160px;
+        padding: 1.4rem 1.25rem 6rem;
+    }
+    section[data-testid="stSidebar"] > div:first-child {
+        background:
+            linear-gradient(180deg, rgba(15, 23, 42, 0.97), rgba(8, 15, 30, 0.97));
+        border-right: 1px solid rgba(103, 232, 249, 0.28);
+        box-shadow: 8px 0 32px rgba(2, 6, 23, 0.24);
+    }
+    [data-testid="stSidebarContent"] {
+        padding-top: 1.1rem;
+    }
+    .main-banner {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        gap: 1.35rem;
+        overflow: hidden;
+        padding: 1.55rem 2rem;
+        margin-bottom: 1.25rem;
+        border: 1px solid rgba(103, 232, 249, 0.9);
+        border-radius: 16px;
+        background:
+            radial-gradient(ellipse at 6% 10%, rgba(217, 70, 239, 0.7), transparent 38%),
+            radial-gradient(ellipse at 97% 85%, rgba(34, 211, 238, 0.7), transparent 42%),
+            linear-gradient(112deg, #651c9c 0%, #163b68 53%, #087f8c 100%);
+        box-shadow:
+            0 0 34px rgba(34, 211, 238, 0.28),
+            0 0 28px rgba(217, 70, 239, 0.22),
+            inset 0 0 28px rgba(255, 255, 255, 0.08);
+    }
+    .main-banner::before {
+        position: absolute;
+        z-index: -1;
+        inset: -65%;
+        content: "";
+        pointer-events: none;
+        opacity: 0.66;
+        background:
+            repeating-radial-gradient(ellipse at 5% 90%, transparent 0 23px, rgba(240, 171, 252, 0.2) 24px 25px, transparent 26px 35px),
+            repeating-radial-gradient(ellipse at 94% 5%, transparent 0 31px, rgba(103, 232, 249, 0.2) 32px 33px, transparent 34px 46px);
+    }
+    .hero-icon {
+        flex: 0 0 auto;
+        font-size: 3.8rem;
+        line-height: 1;
+        filter: drop-shadow(0 0 12px rgba(103, 232, 249, 0.88));
+    }
+    .hero-copy {
+        position: relative;
+        z-index: 1;
+    }
+    .main-banner h2 {
+        margin: 0;
+        color: #ffffff;
+        font-size: clamp(1.6rem, 3vw, 2.25rem);
+        line-height: 1.16;
+        letter-spacing: -0.025em;
+        text-shadow: 0 2px 10px rgba(8, 15, 35, 0.85);
+    }
+    .main-banner p {
+        margin: 0.45rem 0 0;
+        color: #e7f2ff;
+        font-size: 1rem;
+        text-shadow: 0 1px 5px rgba(8, 15, 35, 0.85);
+    }
+    .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.8rem;
+    }
+    .hero-badge {
+        padding: 0.22rem 0.65rem;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.32);
+        color: #f8fafc;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+    [data-testid="stExpander"] {
+        border: 1px solid rgba(103, 232, 249, 0.4);
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.58);
+        box-shadow: 0 6px 24px rgba(2, 6, 23, 0.16);
+    }
+    [data-testid="stExpander"] summary {
+        color: #f4f7ff;
+    }
+    [data-testid="stExpanderDetails"] {
+        padding: 0.65rem 0.8rem 0.8rem;
+    }
+    [data-testid="stChatMessage"] {
+        gap: 0.75rem;
+        padding: 0.8rem 1rem;
+        margin: 0.85rem 0;
+        border: 1px solid transparent;
+        border-radius: 15px;
+        background:
+            linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.72)) padding-box,
+            linear-gradient(110deg, rgba(34, 211, 238, 0.84), rgba(192, 38, 211, 0.78), rgba(251, 113, 133, 0.72)) border-box;
+        box-shadow:
+            0 0 18px rgba(34, 211, 238, 0.12),
+            0 0 15px rgba(217, 70, 239, 0.1);
+    }
+    [data-testid="stChatMessage"]:has([data-testid*="chatAvatarIcon-user"]) {
+        width: fit-content;
+        max-width: 78%;
+        margin-left: auto;
+        border-color: rgba(148, 163, 184, 0.42);
+        background: linear-gradient(135deg, rgba(51, 65, 85, 0.9), rgba(30, 41, 59, 0.82));
+        box-shadow: 0 8px 24px rgba(2, 6, 23, 0.24);
+    }
+    [data-testid="stChatMessage"] [data-testid*="chatAvatarIcon"] {
+        display: none;
+    }
     [data-testid="stChatMessageContent"] {
         min-width: 0;
         overflow-wrap: anywhere;
+        color: #f4f7ff;
     }
     [data-testid="stChatMessageContent"] table,
     [data-testid="stChatMessageContent"] pre {
@@ -1151,27 +1333,147 @@ st.markdown("""
         max-width: 100%;
         overflow-x: auto;
     }
+    [data-testid="stChatMessageContent"] table {
+        border-color: rgba(103, 232, 249, 0.28);
+        background: rgba(15, 23, 42, 0.65);
+    }
+    [data-testid="stPills"] button {
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 999px;
+        background: rgba(30, 41, 59, 0.82);
+        color: #e5e7eb;
+        box-shadow: 0 3px 12px rgba(2, 6, 23, 0.2);
+    }
+    [data-testid="stPills"] button:hover {
+        border-color: rgba(103, 232, 249, 0.8);
+        color: #ffffff;
+        box-shadow: 0 0 14px rgba(34, 211, 238, 0.24);
+    }
+    [data-testid="stBottom"] {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+    [data-testid="stChatInput"] {
+        padding: 0.3rem 0.4rem;
+        border: 1px solid rgba(34, 211, 238, 0.85);
+        border-radius: 13px;
+        background: rgba(15, 23, 42, 0.96);
+        box-shadow:
+            0 0 20px rgba(34, 211, 238, 0.2),
+            0 0 16px rgba(192, 38, 211, 0.12);
+    }
+    [data-testid="stChatInput"]:focus-within {
+        border-color: #a5f3fc;
+        box-shadow:
+            0 0 0 2px rgba(34, 211, 238, 0.22),
+            0 0 22px rgba(34, 211, 238, 0.28);
+    }
+    [data-testid="stChatInput"] textarea {
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #f8fafc;
+        box-shadow: none;
+    }
+    [data-testid="stChatInput"] textarea::placeholder {
+        color: #cbd5e1;
+    }
+    [data-testid="stChatInput"] button {
+        border: 1px solid rgba(103, 232, 249, 0.85);
+        border-radius: 10px;
+        background: linear-gradient(135deg, #0891b2, #a21caf);
+        color: #ffffff;
+        box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+    }
+    [data-testid="stChatInput"] button:hover {
+        background: linear-gradient(135deg, #06b6d4, #c026d3);
+        box-shadow: 0 0 20px rgba(217, 70, 239, 0.45);
+    }
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-tertiary"] {
+        border-color: rgba(103, 232, 249, 0.25);
+        border-radius: 9px;
+        background: rgba(30, 41, 59, 0.72);
+        color: #edf4ff;
+    }
+    [data-testid="stBaseButton-tertiary"] {
+        min-height: 3rem;
+        padding: 0.65rem 0.75rem;
+        border-color: transparent;
+        border-radius: 12px;
+        background: #1b273b;
+        color: #e7edf7;
+        text-align: center;
+        white-space: normal;
+    }
+    [data-testid="stBaseButton-tertiary"] [data-testid="stMarkdownContainer"] {
+        width: 100%;
+        text-align: center;
+    }
+    [data-testid="stBaseButton-tertiary"] p {
+        margin: 0;
+        text-align: center;
+    }
+    [data-testid="stBaseButton-secondary"]:hover,
+    [data-testid="stBaseButton-tertiary"]:hover {
+        border-color: rgba(103, 232, 249, 0.78);
+        color: #ffffff;
+        box-shadow: 0 0 13px rgba(34, 211, 238, 0.2);
+    }
     @media (max-width: 640px) {
-        .main-banner { padding: 1rem; margin-bottom: 0.75rem; }
-        .main-banner h2 {
-            font-size: clamp(1.25rem, 6vw, 1.55rem);
-            line-height: 1.25;
+        [data-testid="stMainBlockContainer"] {
+            padding: 1rem 0.75rem 5rem;
         }
-        .main-banner p { font-size: 0.875rem; line-height: 1.45; }
-        [data-testid="stChatMessage"] { padding: 0.65rem 0.75rem; }
+        .main-banner {
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.85rem;
+        }
+        .hero-icon {
+            font-size: 2.5rem;
+        }
+        .main-banner p {
+            font-size: 0.875rem;
+            line-height: 1.45;
+        }
+        .hero-badges {
+            gap: 0.35rem;
+        }
+        .hero-badge {
+            font-size: 0.68rem;
+        }
+        [data-testid="stChatMessage"] {
+            padding: 0.65rem 0.75rem;
+        }
+        [data-testid="stChatMessage"]:has([data-testid*="chatAvatarIcon-user"]) {
+            max-width: 92%;
+        }
     }
 </style>
 <div class="main-banner">
-    <h2>🎓 JSSATEB Hybrid AI Assistant</h2>
-    <p>JSSATEB admissions + eligibility guidance + step-by-step planning</p>
+    <div class="hero-icon">🎓</div>
+    <div class="hero-copy">
+        <h2>JSSATEB Admission Navigator</h2>
+        <p>Step-by-step guidance for JSSATEB programs, 2026–27 fees, and more...</p>
+        <div class="hero-badges">
+            <span class="hero-badge">✧ AI-Powered</span>
+            <span class="hero-badge">♙ Admissions guidance</span>
+            <span class="hero-badge">◷ 24/7 Live</span>
+        </div>
+    </div>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
 EXAMPLE_QUESTIONS = {
-    "Admissions": (
+    "College & Admissions": (
         "B.E. admission details",
         "What documents are needed for admission?",
         "When is the last date for admission?",
@@ -1181,8 +1483,12 @@ EXAMPLE_QUESTIONS = {
         "MCA duration and intake",
         "Evening college for working professionals",
         "Research program admission",
+        "B.E. eligibility after PUC",
+        "Who should I contact for admission?",
+        "Does JSSATEB offer PG Data Science?",
+        "Is JSS College good?",
     ),
-    "Fees": (
+    "2026–27 Fees": (
         "CSE admission and fees",
         "CET fee for CSE",
         "COMED-K fee for CSE, ECE and AIML",
@@ -1190,33 +1496,32 @@ EXAMPLE_QUESTIONS = {
         "CET and SNQ quota fees",
         "Lateral-entry fee",
     ),
-    "Eligibility and help": (
-        "B.E. eligibility after PUC",
-        "Who should I contact for admission?",
-        "Does JSSATEB offer PG Data Science?",
-    ),
-    "General": (
+    "General & Fun": (
         "National animal of India",
         "Capital of India",
         "4 * 8",
+        "Give me a joke",
     ),
 }
 
 selected_prompt = None
 with st.sidebar:
-    with st.expander("Example questions", expanded=False):
-        for section, questions in EXAMPLE_QUESTIONS.items():
-            st.markdown(f"**{section}**")
+    st.markdown("#### :material/help_outline: Example questions")
+    for section, questions in EXAMPLE_QUESTIONS.items():
+        with st.expander(
+            section,
+            expanded=section == "College & Admissions",
+        ):
             for question_index, question in enumerate(questions):
                 if st.button(
                     question,
                     key=f"example-question-{section}-{question_index}",
                     type="tertiary",
+                    use_container_width=True,
                 ):
                     selected_prompt = question
     if st.button("🗑️ Clear Chat"):
         st.session_state.messages = []
-        st.session_state.pop("quick_prompt", None)
         st.rerun()
 
 QUICK_PROMPTS = {
@@ -1225,18 +1530,6 @@ QUICK_PROMPTS = {
     "UG fees": "CET fee for CSE",
     "MBA / MCA": "MBA and MCA admission details",
 }
-
-selected_quick_prompt = None
-if not st.session_state.messages:
-    selected_quick_prompt = st.pills(
-        "Try asking",
-        list(QUICK_PROMPTS),
-        label_visibility="collapsed",
-        key="quick_prompt",
-    )
-if selected_quick_prompt:
-    selected_prompt = QUICK_PROMPTS[selected_quick_prompt]
-
 
 def render_cutoff_branch_selector(message, message_index):
     if not message.get("cutoff_branch_selector"):
@@ -1258,10 +1551,37 @@ def render_cutoff_branch_selector(message, message_index):
         )
 
 
+def render_rank_range_selector(message, message_index):
+    if not message.get("rank_range_selector"):
+        return
+
+    options = rank_range_options()
+    for row_start in range(0, len(options), 3):
+        columns = st.columns(3)
+        for column_offset, (column, (label, rank_min, rank_max)) in enumerate(
+            zip(columns, options[row_start:row_start + 3])
+        ):
+            if column.button(
+                label,
+                key=f"rank-range-{message_index}-{row_start + column_offset}",
+                use_container_width=True,
+            ):
+                message["rank_range_result"] = answer_rank_range(
+                    rank_min, rank_max
+                )
+                message["selected_rank_range"] = label
+    if message.get("rank_range_result"):
+        selected_range = message.get("selected_rank_range")
+        if selected_range:
+            st.markdown(f"**Selected rank range:** {selected_range}")
+        st.markdown(message["rank_range_result"])
+
+
 for message_index, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
         render_cutoff_branch_selector(msg, message_index)
+        render_rank_range_selector(msg, message_index)
         attachment = PDF_DOWNLOADS.get(msg.get("pdf_attachment"))
         if attachment:
             try:
@@ -1277,8 +1597,19 @@ for message_index, msg in enumerate(st.session_state.messages):
                     key=f"pdf-download-{message_index}-{msg.get('pdf_attachment')}",
                 )
 
+quick_prompt_columns = st.columns(len(QUICK_PROMPTS))
+for prompt_index, (label, question) in enumerate(QUICK_PROMPTS.items()):
+    with quick_prompt_columns[prompt_index]:
+        if st.button(
+            label,
+            key=f"quick-prompt-{prompt_index}",
+            type="tertiary",
+            use_container_width=True,
+        ):
+            selected_prompt = question
+
 prompt = st.chat_input("Ask about JSSATEB admissions, fees, or more...")
-if selected_prompt:
+if not prompt:
     prompt = selected_prompt
 
 if prompt:
@@ -1293,6 +1624,8 @@ if prompt:
     if reply == CUTOFF_BRANCH_SELECTION_PROMPT:
         assistant_message["cutoff_branch_selector"] = True
         assistant_message["cutoff_year"] = requested_cutoff_year(prompt)
+    if reply == RANK_ELIGIBILITY_PROMPT:
+        assistant_message["rank_range_selector"] = True
     if attachment:
         assistant_message["pdf_attachment"] = next(
             key for key, value in PDF_DOWNLOADS.items() if value is attachment
@@ -1301,6 +1634,10 @@ if prompt:
     with st.chat_message("assistant"):
         st.markdown(reply)
         render_cutoff_branch_selector(
+            assistant_message,
+            len(st.session_state.messages) - 1,
+        )
+        render_rank_range_selector(
             assistant_message,
             len(st.session_state.messages) - 1,
         )

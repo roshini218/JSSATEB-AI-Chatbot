@@ -4,7 +4,6 @@ from collections import deque
 
 BE_SOURCE = "https://jssateb.ac.in/pview/graduate"
 MBA_SOURCE = "https://jssateb.ac.in/pview/mba"
-HELP_DESK_SOURCE = "https://jssateb.ac.in/pview/help_desk"
 
 BE_REQUIRED_SUBJECTS = {"physics", "mathematics"}
 BE_ALLOWED_ADDITIONAL_SUBJECTS = {
@@ -29,6 +28,35 @@ BE_ELIGIBILITY_QUESTION = re.compile(
     r"percentage (?:needed|required))\b",
     re.IGNORECASE,
 )
+RANK_BRANCH_QUESTION = re.compile(
+    r"\b(?:which|what)\s+(?:b\.?\s*e\.?\s+)?branch(?:es)?\b.{0,55}"
+    r"\b(?:can|could|will)\s+i\s+get\b"
+    r"|\b(?:which|what)\s+branch\b.{0,45}"
+    r"\b(?:for|with)\s+(?:my\s+)?rank\b"
+    r"|\bbranch(?:es)?\s+(?:by|based\s+on)\s+rank\b"
+    r"|\bbranch\s+eligibility\b.{0,30}\brank\b"
+    r"|\brank\b.{0,30}\b(?:branch|eligible)\b"
+    r"|\b(?:can|could|will)\s+i\s+get\b.{0,75}"
+    r"\b(?:rank|cet|kcet|comedk)\b.{0,40}"
+    r"\b(?:cse|ise|ece|eie|aiml|computer\s+science|"
+    r"information\s+science|electronics|mechanical|civil|robotics)\b"
+    r"|\b(?:can|could|will)\s+i\s+get\b.{0,55}"
+    r"\b(?:cse|ise|ece|eie|aiml|computer\s+science|"
+    r"information\s+science|electronics|mechanical|civil|robotics)\b"
+    r".{0,40}\b(?:rank|cet|kcet|comedk)\b",
+    re.IGNORECASE,
+)
+BRANCH_SPECIFIC_ELIGIBILITY = re.compile(
+    r"\b(?:am i|can i|will i)\s+(?:be\s+)?eligible\b.{0,45}"
+    r"\b(?:cse|ise|ece|eie|aiml|computer science|information science|"
+    r"electronics|mechanical|civil|robotics)\b",
+    re.IGNORECASE,
+)
+GENERAL_ELIGIBILITY_QUESTION = re.compile(
+    r"\b(?:am i|can i|will i)\s+(?:be\s+)?eligible\b",
+    re.IGNORECASE,
+)
+RANK_ELIGIBILITY_PROMPT = "What is your rank?"
 BE_PROGRAM_QUESTION = re.compile(
     r"\b(?:b\.?\s*e\.?|engineering|bachelor of engineering|cse|ise|ece|"
     r"civil|mechanical|robotics|information science|computer science|"
@@ -36,13 +64,13 @@ BE_PROGRAM_QUESTION = re.compile(
     re.IGNORECASE,
 )
 BE_BRANCH_SEAT_QUESTION = re.compile(
-    r"\b(?:which|what)\b.{0,40}\b(?:branches?|streams?|courses?)\b"
-    r"|\b(?:branches?|streams?|seats?)\b.{0,35}"
+    r"\b(?:which|what)\b.{0,40}\b(?:branch(?:es)?|streams?|courses?)\b"
+    r"|\b(?:branch(?:es)?|streams?|seats?)\b.{0,35}"
     r"\b(?:available|vacant|chance|cutoff|allot(?:ted|ment)?|apply|get)\b"
     r"|\b(?:available|vacant|allot(?:ted|ment)?|apply|get)\b.{0,35}"
-    r"\b(?:branches?|streams?|seats?)\b"
+    r"\b(?:branch(?:es)?|streams?|seats?)\b"
     r"|\b(?:cet|kea|management\s+quota)\b.{0,35}"
-    r"\b(?:branches?|streams?|seats?|available|apply)\b",
+    r"\b(?:branch(?:es)?|streams?|seats?|available|apply)\b",
     re.IGNORECASE,
 )
 LATERAL_ENTRY_QUESTION = re.compile(
@@ -66,6 +94,43 @@ MBA_SCHOLARSHIP_QUESTION = re.compile(
     r"\b(?:scholarships?|financial aid|fee waiver|fee concession)\b",
     re.IGNORECASE,
 )
+COMEDK_MENTION = re.compile(r"\bcomed[\s-]*k\b", re.IGNORECASE)
+COMEDK_FEE_TERMS = re.compile(r"\b(?:fee|fees|cost|tuition)\b", re.IGNORECASE)
+COMEDK_BRANCH_TERMS = re.compile(r"\b(?:cse|ece|aiml|ml)\b", re.IGNORECASE)
+COMEDK_NON_FEE_TOPICS = re.compile(
+    r"\b(?:documents?|paperwork|checklist|eligibility|eligible|"
+    r"deadline|admission\s+date)\b",
+    re.IGNORECASE,
+)
+COLLEGE_REVIEW_PATTERNS = tuple(
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        r"\b(?:is|are)\s+(?:the\s+)?(?:jssateb|jss(?:\s+college)?)"
+        r"(?:\s*/\s*jss(?:ateb)?(?:\s+college)?)?.{0,35}"
+        r"\b(?:good|a\s+good\s+(?:college|choice)|worth\s+(?:it|joining))\b",
+        r"\bhow\s+is\s+(?:the\s+)?(?:jssateb|jss(?:\s+college)?|"
+        r"jss\s+academy\s+of\s+technical\s+education)\b",
+        r"\breview\s+(?:of\s+)?(?:the\s+)?(?:jssateb|jss(?:\s+college)?|"
+        r"jss\s+academy\s+of\s+technical\s+education)\b",
+        r"\bwhy\s+join\s+(?:the\s+)?(?:jssateb|jss(?:\s+college)?|"
+        r"jss\s+academy\s+of\s+technical\s+education)\b",
+    )
+)
+
+
+def is_comedk_fee_question(query):
+    if not COMEDK_MENTION.search(query):
+        return False
+    if COMEDK_FEE_TERMS.search(query):
+        return True
+    return bool(
+        COMEDK_BRANCH_TERMS.search(query)
+        and not COMEDK_NON_FEE_TOPICS.search(query)
+    )
+
+
+def is_college_review_question(query):
+    return any(pattern.search(query) for pattern in COLLEGE_REVIEW_PATTERNS)
 
 
 def _be_eligibility_facts(query):
@@ -126,6 +191,30 @@ def _be_route_guidance():
         "Management-quota applicants must have appeared in CET, COMEDK, JEE, or "
         "another entrance test for a professional program."
     )
+
+
+def answer_rank_eligibility_query(query):
+    if re.search(
+        r"\b(?:puc|12th|10\s*\+\s*2|passed|subjects?|marks?|percentage)\b"
+        r"|\d+(?:\.\d+)?\s*%",
+        query,
+        re.IGNORECASE,
+    ):
+        return None
+    if (
+        RANK_BRANCH_QUESTION.search(query)
+        or BRANCH_SPECIFIC_ELIGIBILITY.search(query)
+        or (
+            GENERAL_ELIGIBILITY_QUESTION.search(query)
+            and not re.search(
+                r"\b(?:b\.?\s*e\.?|engineering|admission|course)\b",
+                query,
+                re.IGNORECASE,
+            )
+        )
+    ):
+        return RANK_ELIGIBILITY_PROMPT
+    return None
 
 
 def answer_undergraduate_page_question(query):
@@ -196,7 +285,6 @@ def answer_undergraduate_page_question(query):
             "B.E. applicants. The "
             "form’s destination URL isn’t confirmed, so I can’t provide or guess "
             "one. Contact the Admission Help Desk."
-            f"\n\n🔗 **Admission Help Desk:** {HELP_DESK_SOURCE}"
         )
 
     asks_lateral_seat_count = bool(
@@ -296,21 +384,17 @@ def answer_scholarship_question(query):
             "scholarship scheme name so I can check the amount and eligibility.\n\n"
             "**MBA intake:** **60**, "
             "with **50% through PGCET and 50% through Management quota**. Those "
-            "are seat shares, not scholarship amounts."
+            "are seat shares, not scholarship amounts. Contact the Admission "
+            "Help Desk for current scheme details."
         )
-        return (
-            answer
-            + f"\n\nFor confirmation, contact the [Admission Help Desk]"
-            f"({HELP_DESK_SOURCE})."
-        )
+        return answer
 
     return (
         "## 🎓 JSSATEB scholarship information\n\n"
         "I can’t confirm a current scholarship scheme or amount. That does not "
         "establish that no scholarships are available; please provide the "
-        "scholarship scheme name so I can check its amount and eligibility. Ask the "
-        "[Admission Help Desk]"
-        f"({HELP_DESK_SOURCE})."
+        "scholarship scheme name so I can check its amount and eligibility. "
+        "You can also contact the Admission Help Desk."
     )
 
 
@@ -342,7 +426,7 @@ def answer_be_eligibility(query):
                 "provided. "
                 + criteria
                 + " Please confirm the appropriate branch and current requirements "
-                f"with the [Admission Help Desk]({HELP_DESK_SOURCE})."
+                "with the Admission Help Desk."
             )
         return f"## 🎓 B.E. lateral-entry criteria\n\n{criteria}"
 
@@ -623,7 +707,7 @@ def create_admission_plan(query):
         elif action == "prepare_helpdesk_confirmation":
             steps.append(
                 "Confirm current deadlines, fees, eligibility, and documents with "
-                f"the [Admission Help Desk]({HELP_DESK_SOURCE})."
+                "the Admission Help Desk."
             )
 
     return (

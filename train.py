@@ -3,10 +3,11 @@ import os
 import pickle
 import re
 import nltk
-from nltk.stem import WordNetLemmatizer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion
+
+from text_normalization import clean_text
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -14,45 +15,27 @@ nltk.download('punkt', quiet=True)
 nltk.download('punkt_tab', quiet=True)
 nltk.download('wordnet', quiet=True)
 
-lemmatizer = WordNetLemmatizer()
-
-SLANG_AND_TYPO_MAP = {
-    "r": "are", "u": "you", "ur": "your", "pls": "please", "plz": "please",
-    "thx": "thanks", "thnx": "thanks", "ty": "thank you", "clg": "college",
-    "adm": "admission", "admn": "admission", "dept": "department",
-    "info": "information", "whats": "what is", "wht": "what",
-    "hw": "how", "yr": "year", "mgmt": "management", "bro": "", "brooo": "",
-    "captial": "capital", "capitol": "capital", "aminal": "animal",
-    "definaton": "definition", "defination": "definition",
-    "us": "united states", "usa": "united states", "uk": "united kingdom",
-    "uae": "united arab emirates",
-    "cse": "computer science engineering",
-    "ise": "information science engineering",
-    "aiml": "artificial intelligence machine learning",
-    "ece": "electronics communication engineering",
-    "eie": "electronics instrumentation engineering",
-    "mech": "mechanical engineering",
-    "me": "mechanical engineering"
-}
-
-def clean_text(text):
-    text = text.lower().strip()
-    text = re.sub(r'\b(h+i+|h+e+y+|y+o+)\b', lambda m: m.group(0)[0] + m.group(0)[-1], text)
-    text = re.sub(r'(.)\1{2,}', r'\1\1', text)
-    words = re.findall(r'[a-z0-9]+', text)
-    expanded = [SLANG_AND_TYPO_MAP.get(w, w) for w in words]
-    tokens = nltk.word_tokenize(" ".join(expanded))
-    return " ".join([lemmatizer.lemmatize(w) for w in tokens if w.isalnum()])
-
 with open(os.path.join(BASE_DIR, 'intents.json'), 'r', encoding='utf-8') as f:
     data = json.load(f)
 
 training_sentences = []
 training_labels = []
 
+training_patterns = [
+    pattern
+    for intent in data['intents']
+    for pattern in intent['patterns']
+]
+training_vocabulary = {
+    word
+    for pattern in training_patterns
+    for word in re.findall(r'[a-z]+', pattern.lower())
+    if len(word) >= 5
+}
+
 for intent in data['intents']:
     for pattern in intent['patterns']:
-        training_sentences.append(clean_text(pattern))
+        training_sentences.append(clean_text(pattern, training_vocabulary))
         training_labels.append(intent['tag'])
 
 vectorizer = FeatureUnion([
